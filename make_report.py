@@ -355,7 +355,8 @@ def table_sweep(debias, op="cdr"):
         if op not in raw["operators"]:
             continue
         b = raw["base"]
-        lines = [f"**{ds} / {model} — {op} sweep** (λ=0 is the unmodified model)", "",
+        lines = [f"**{ds} / {model} — {op} sweep on VALIDATION** "
+                 f"(λ=0 is the unmodified model)", "",
                  "| λ | HR@10 | NDCG@10 | Coverage@10 | AvgPop@10 | Tail%@10 |",
                  "|---:|---:|---:|---:|---:|---:|",
                  f"| 0 (base) | {fmt(b.get('HR@10'))} | {fmt(b.get('NDCG@10'))} | "
@@ -584,10 +585,14 @@ def main():
                "", tuning_md, ""]
 
     if debias:
-        md += ["## Table 7. CDR debiasing (do-no-harm λ: NDCG loss ≤ 1%)", "",
-               table_debias(debias), ""]
-        md += ["## Table 8. λ sweep (accuracy ↔ bias frontier)", "",
-               table_sweep(debias, "cdr"), ""]
+        md += ["## Table 7. CDR debiasing — λ selected on VALIDATION, test evaluated once",
+               "", "Do-no-harm rule: largest λ with ≤1% NDCG loss **on validation**; "
+               "only that λ is evaluated on test. All Δ/p-values are on test.",
+               "", table_debias(debias), ""]
+        md += ["## Table 8. λ sweep on VALIDATION (accuracy ↔ bias frontier)",
+               "", "The sweep is computed on the validation split (where λ is "
+               "selected); the test split is not used to choose λ.",
+               "", table_sweep(debias, "cdr"), ""]
 
     tmpl = load_template_table()
     if tmpl:

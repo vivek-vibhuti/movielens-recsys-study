@@ -57,8 +57,9 @@ All scripts used to produce the results. Run `md2html.py` to rebuild HTML;
 | LightGCN (tuned, 3 seeds) | 0.1001 ± 0.0039 | 0.0491 ± 0.0029 | 0.0840 |
 | ALS (3 seeds) | 0.0888 | 0.0438 | 0.4131 |
 
-CDR/expo: significant coverage gains (up to +0.1356, p<0.001) at no significant
-accuracy loss. See Table 7 and `debias_pareto.svg`.
+CDR/expo (λ selected on validation, test once): significant coverage gains
+(up to +0.0472, p<0.001) at no significant accuracy loss. See Table 7 and
+`debias_pareto.svg`.
 
 ## Status (updated 2026-11-21)
 - [x] ML-100K study and template alignment: **complete**

@@ -273,59 +273,79 @@ def main():
               flush=True)
 
     total = float(pop.sum())
+
+    # ---- validation scores for lambda selection (test stays untouched) ----
+    val_cache = cache_dir / f"{args.dataset}_{args.model}_valid_k{K}.npz"
+    if not val_cache.exists():
+        raise FileNotFoundError(
+            f"Missing validation scores {val_cache}. Run extract_valid_scores.py first.")
+    vz = np.load(val_cache)
+    vs, vg, vp, vn = vz["scores"], vz["gt"], vz["pop"], int(vz["n_items"])
+    v_total = float(vp.sum())
+    v_base, _, _, _ = summarise(vs, vg, vp, vn)
+
     base_m, base_hit, base_ndcg, base_top = summarise(scores, gt, pop, n_items)
 
-    results = {"dataset": args.dataset, "model": args.model,
-               "train_seconds": train_s, "n_users": int(scores.shape[0]),
-               "n_items": int(n_items), "base": base_m, "operators": {}}
+    results = {
+        "dataset": args.dataset, "model": args.model,
+        "selection_split": "validation", "test_evaluations": 1,
+        "train_seconds": train_s, "n_users": int(scores.shape[0]),
+        "n_items": int(n_items), "base": base_m, "operators": {},
+    }
 
     for op in args.operators.split(","):
         op = op.strip()
-        rows = []
+
+        # (1) Lambda sweep on VALIDATION and do-no-harm selection.
+        vrows = []
         for lam in LAMBDAS:
-            adj = apply_operator(op, scores, pop, total, n_items, lam)
-            m, hit, ndcg, top = summarise(adj, gt, pop, n_items)
+            adj = apply_operator(op, vs, vp, v_total, vn, lam)
+            m = summarise(adj, vg, vp, vn)[0]
             m["lambda"] = lam
-            rows.append({"metrics": m, "_hit": hit, "_ndcg": ndcg, "_top": top})
+            vrows.append(m)
+        ok = [r for r in vrows
+              if r["NDCG@10"] >= 0.99 * v_base["NDCG@10"]]
+        chosen_lambda = max(ok, key=lambda r: r["lambda"])["lambda"] if ok else 0.0
 
-        # do-no-harm rule: largest lambda with <=1% relative NDCG loss
-        ok = [r for r in rows if r["metrics"]["NDCG@10"] >= 0.99 * base_m["NDCG@10"]]
-        chosen = max(ok, key=lambda r: r["metrics"]["lambda"]) if ok else rows[0]
+        # (2) Apply the selected lambda to TEST exactly once.
+        adj = apply_operator(op, scores, pop, total, n_items, chosen_lambda)
+        cm, hit, ndcg, top = summarise(adj, gt, pop, n_items)
 
-        cm = chosen["metrics"]
-        d_ndcg = chosen["_ndcg"] - base_ndcg
-        d_hr = chosen["_hit"] - base_hit
-        # coverage is set-level: bootstrap over users by resampling their top-k rows
+        d_ndcg = ndcg - base_ndcg
+        d_hr = hit - base_hit
         rng = np.random.default_rng(args.seed)
         idx = rng.integers(0, scores.shape[0], size=(args.n_boot, scores.shape[0]))
         cov_d = np.array([
-            len(np.unique(chosen["_top"][i])) / n_items
-            - len(np.unique(base_top[i])) / n_items
+            len(np.unique(top[i])) / n_items - len(np.unique(base_top[i])) / n_items
             for i in idx
         ])
 
         results["operators"][op] = {
-            "selected_lambda": cm["lambda"],
+            "selected_lambda": chosen_lambda,
             "selected": {k: v for k, v in cm.items() if k != "lambda"},
+            "selected_valid": next(r for r in vrows if r["lambda"] == chosen_lambda),
             "delta_ndcg": float(d_ndcg.mean()),
-            "p_ndcg": paired_bootstrap(chosen["_ndcg"], base_ndcg, args.n_boot, args.seed),
-            "p_hr": paired_bootstrap(chosen["_hit"], base_hit, args.n_boot, args.seed),
+            "p_ndcg": paired_bootstrap(ndcg, base_ndcg, args.n_boot, args.seed),
+            "p_hr": paired_bootstrap(hit, base_hit, args.n_boot, args.seed),
             "delta_coverage": float(cov_d.mean()),
             "p_coverage": float(min(1.0, 2 * min((cov_d <= 0).mean(), (cov_d >= 0).mean()))),
-            "sweep": [{k: v for k, v in r["metrics"].items()} for r in rows],
+            # The sweep is on VALIDATION (selection split), never on test.
+            "sweep": [{k: v for k, v in r.items()} for r in vrows],
         }
 
     # ------------------------------------------------------------------ #
     print("\n" + "=" * 104)
-    print(f"CDR ablation on {args.dataset} / {args.model}   (lambda=0 == unmodified model)")
+    print(f"CDR ablation on {args.dataset} / {args.model}")
+    print("lambda selected on VALIDATION; test evaluated ONCE at the selected lambda")
     print("=" * 104)
     hdr = (f"{'operator':<9} {'lambda':>7} {'HR@10':>8} {'NDCG@10':>9} "
            f"{'Coverage':>9} {'AvgPop':>9} {'Tail%':>8}")
+    print("\nLambda sweep on VALIDATION (selection split):")
     print(hdr)
     print("-" * 104)
-    print(f"{'base':<9} {0.0:>7.2f} {base_m['HR@10']:>8.4f} {base_m['NDCG@10']:>9.4f} "
-          f"{base_m['ItemCoverage@10']:>9.4f} {base_m['AveragePopularity@10']:>9.2f} "
-          f"{base_m['TailPercentage@10']:>8.4f}")
+    print(f"{'base':<9} {0.0:>7.2f} {v_base['HR@10']:>8.4f} {v_base['NDCG@10']:>9.4f} "
+          f"{v_base['ItemCoverage@10']:>9.4f} {v_base['AveragePopularity@10']:>9.2f} "
+          f"{v_base['TailPercentage@10']:>8.4f}")
     for op, blk in results["operators"].items():
         for r in blk["sweep"]:
             mark = "  <-- selected" if r["lambda"] == blk["selected_lambda"] else ""
@@ -333,6 +353,17 @@ def main():
                   f"{r['ItemCoverage@10']:>9.4f} {r['AveragePopularity@10']:>9.2f} "
                   f"{r['TailPercentage@10']:>8.4f}{mark}")
         print("-" * 104)
+    print("\nSelected configuration on TEST (evaluated once):")
+    print(hdr)
+    print("-" * 104)
+    print(f"{'base':<9} {0.0:>7.2f} {base_m['HR@10']:>8.4f} {base_m['NDCG@10']:>9.4f} "
+          f"{base_m['ItemCoverage@10']:>9.4f} {base_m['AveragePopularity@10']:>9.2f} "
+          f"{base_m['TailPercentage@10']:>8.4f}")
+    for op, blk in results["operators"].items():
+        cm = blk["selected"]
+        print(f"{op:<9} {blk['selected_lambda']:>7.2f} {cm['HR@10']:>8.4f} "
+              f"{cm['NDCG@10']:>9.4f} {cm['ItemCoverage@10']:>9.4f} "
+              f"{cm['AveragePopularity@10']:>9.2f} {cm['TailPercentage@10']:>8.4f}")
 
     print("\nSelected configuration (do-no-harm: NDCG loss <= 1%):")
     for op, blk in results["operators"].items():

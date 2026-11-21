@@ -69,8 +69,13 @@ what remains. Update it whenever a job completes.
 - [x] Re-ran 3 seeds with the new full-grid configs (`seed_ml100k_*_full_s*.json`;
   SASRec NDCG 0.0579 ± 0.0009, BERT4Rec 0.0557 ± 0.0008). Significance tests and
   CDR re-run on the matched scores. All narrative numbers and abstract updated.
-- [x] Table 6 deduplicated to full-grid results; CDR results regenerated on
-  full-grid base scores (BERT4Rec `expo` λ=0.1 gives +0.1356 coverage, p<0.001).
+- [x] Table 6 deduplicated to full-grid results.
+- [x] **Fixed CDR lambda leakage**: lambda is now selected on VALIDATION
+  (`extract_valid_scores.py` caches val scores; `debias_layer.py` sweeps λ on
+  val and evaluates test ONCE at the chosen λ). Test no longer used for
+  method selection. New results: SASRec expo λ=0.05 +0.0472 coverage (p<0.001),
+  LightGCN cdr λ=0.3 +0.0270 (p<0.001), BERT4Rec selects λ=0. All narrative,
+  abstract, READMEs and package synced.
 - [ ] Stronger debiasing baselines: learned re-ranker, popularity-estimator
   sensitivity, head/tail user fairness.
 - [ ] Path A (May 2027): IEEE LaTeX template, BibTeX, anonymised PDF,

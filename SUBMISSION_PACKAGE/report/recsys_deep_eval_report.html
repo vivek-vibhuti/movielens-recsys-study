@@ -336,7 +336,9 @@ It needs no retraining and no change to the model.</p>
 <li><code>λ = 0</code> recovers the unmodified model exactly.</li>
 <li>Larger <code>λ</code> demotes popular items more strongly.</li>
 <li><code>λ</code> is chosen with a <strong>do-no-harm rule</strong>: the largest <code>λ</code> whose NDCG@10 loss
-  is at most 1% relative to the base model.</li>
+  is at most 1% relative to the base model, evaluated on the <strong>validation</strong>
+  split. The selected <code>λ</code> is then applied to the test split <strong>once</strong>; test
+  results are never used to choose <code>λ</code>.</li>
 </ul>
 <p>The exponent form has three practical advantages: one interpretable knob, a
 monotone accuracy↔bias trade-off (so the Pareto frontier can be reported), and
@@ -474,15 +476,16 @@ baseline by ~0.05 MAE on both datasets. These numbers are reported in a separate
 table because they use all ratings and a regression objective, not the implicit
 ranking protocol of Tables 1–2.</p>
 <p><strong>Debiasing.</strong> CDR and the <code>expo</code> ablation trace a monotone accuracy↔bias
-frontier: a small λ yields a statistically significant coverage gain at no
-significant accuracy loss (SASRec <code>expo</code> λ=0.02: +0.0201 coverage, p&lt;0.001,
-ΔNDCG +0.0004, p=0.764; LightGCN <code>cdr</code> λ=0.3: +0.0270 coverage, p&lt;0.001,
-ΔNDCG +0.0005, p=0.916). For the tuned BERT4Rec the do-no-harm rule selects
-CDR λ=0, but the <code>expo</code> ablation at λ=0.1 yields <strong>+0.1356 coverage (p&lt;0.001)</strong>
-at ΔNDCG +0.0003 (p=0.898) — a large bias reduction at no measurable accuracy
-cost. Notably, LightGCN gains coverage from debiasing precisely because it is
-the most biased base model — debiasing is most valuable where popularity
-concentration is worst.</p>
+frontier. With λ selected on <strong>validation</strong> and test touched once, SASRec
+<code>expo</code> λ=0.05 gives <strong>+0.0472 coverage (p&lt;0.001)</strong> at ΔNDCG −0.0011 (p=0.512,
+not significant); LightGCN <code>cdr</code> λ=0.3 gives <strong>+0.0270 coverage (p&lt;0.001)</strong> at
+ΔNDCG +0.0005 (p=0.916). For the tuned BERT4Rec the do-no-harm rule selects
+λ=0 (no multiplicative debiasing), while the additive <code>addpen</code> operator at
+λ=0.02 gives +0.0072 coverage (p&lt;0.001) at ΔNDCG +0.0005 (p=0.504). LightGCN
+gains coverage from debiasing precisely because it is the most biased base
+model — debiasing is most valuable where popularity concentration is worst.
+The gains are smaller than the earlier test-selected λ estimates, as expected
+when the selection split is clean.</p>
 <!-- TABLES:START -->
 <h1 id="unified-results-frozen-temporal-leave-one-out-protocol">Unified results — frozen temporal leave-one-out protocol</h1>
 <p>All numbers: test split, k=10, ratings ≥ 4, full ranking, seen items masked.</p>
@@ -921,7 +924,8 @@ all ratings retained, same per-user temporal split, MAE/RMSE on test.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="table-7-cdr-debiasing-do-no-harm-ndcg-loss-1">Table 7. CDR debiasing (do-no-harm λ: NDCG loss ≤ 1%)</h2>
+<h2 id="table-7-cdr-debiasing-selected-on-validation-test-evaluated-once">Table 7. CDR debiasing — λ selected on VALIDATION, test evaluated once</h2>
+<p>Do-no-harm rule: largest λ with ≤1% NDCG loss <strong>on validation</strong>; only that λ is evaluated on test. All Δ/p-values are on test.</p>
 <table>
 <thead>
 <tr>
@@ -943,40 +947,40 @@ all ratings retained, same per-user temporal split, MAE/RMSE on test.</p>
 <td>ML-100K</td>
 <td>BERT4Rec</td>
 <td>cdr</td>
-<td style="text-align: right;">0.1</td>
-<td style="text-align: right;">0.1146</td>
-<td style="text-align: right;">0.0549</td>
-<td style="text-align: right;">0.5345</td>
-<td style="text-align: right;">112.04</td>
-<td style="text-align: right;">0.0180</td>
-<td style="text-align: right;">+0.0003</td>
-<td style="text-align: right;">0.898</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.1168</td>
+<td style="text-align: right;">0.0545</td>
+<td style="text-align: right;">0.3833</td>
+<td style="text-align: right;">151.00</td>
+<td style="text-align: right;">0.0028</td>
+<td style="text-align: right;">+0.0000</td>
+<td style="text-align: right;">1.000</td>
 </tr>
 <tr>
 <td>ML-100K</td>
 <td>BERT4Rec</td>
 <td>addpen</td>
-<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">0.02</td>
 <td style="text-align: right;">0.1178</td>
-<td style="text-align: right;">0.0549</td>
-<td style="text-align: right;">0.4772</td>
-<td style="text-align: right;">130.55</td>
-<td style="text-align: right;">0.0104</td>
-<td style="text-align: right;">+0.0003</td>
-<td style="text-align: right;">0.844</td>
+<td style="text-align: right;">0.0550</td>
+<td style="text-align: right;">0.3930</td>
+<td style="text-align: right;">149.29</td>
+<td style="text-align: right;">0.0029</td>
+<td style="text-align: right;">+0.0005</td>
+<td style="text-align: right;">0.504</td>
 </tr>
 <tr>
 <td>ML-100K</td>
 <td>BERT4Rec</td>
 <td>expo</td>
-<td style="text-align: right;">0.1</td>
-<td style="text-align: right;">0.1146</td>
-<td style="text-align: right;">0.0549</td>
-<td style="text-align: right;">0.5345</td>
-<td style="text-align: right;">112.04</td>
-<td style="text-align: right;">0.0180</td>
-<td style="text-align: right;">+0.0003</td>
-<td style="text-align: right;">0.898</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.1168</td>
+<td style="text-align: right;">0.0545</td>
+<td style="text-align: right;">0.3833</td>
+<td style="text-align: right;">151.00</td>
+<td style="text-align: right;">0.0028</td>
+<td style="text-align: right;">+0.0000</td>
+<td style="text-align: right;">1.000</td>
 </tr>
 <tr>
 <td>ML-100K</td>
@@ -1021,45 +1025,46 @@ all ratings retained, same per-user temporal split, MAE/RMSE on test.</p>
 <td>ML-100K</td>
 <td>SASRec</td>
 <td>cdr</td>
-<td style="text-align: right;">0.02</td>
-<td style="text-align: right;">0.1327</td>
-<td style="text-align: right;">0.0582</td>
-<td style="text-align: right;">0.5048</td>
-<td style="text-align: right;">130.18</td>
-<td style="text-align: right;">0.0019</td>
-<td style="text-align: right;">+0.0004</td>
-<td style="text-align: right;">0.764</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.1274</td>
+<td style="text-align: right;">0.0567</td>
+<td style="text-align: right;">0.5331</td>
+<td style="text-align: right;">120.58</td>
+<td style="text-align: right;">0.0028</td>
+<td style="text-align: right;">-0.0011</td>
+<td style="text-align: right;">0.512</td>
 </tr>
 <tr>
 <td>ML-100K</td>
 <td>SASRec</td>
 <td>addpen</td>
-<td style="text-align: right;">0.15</td>
-<td style="text-align: right;">0.1306</td>
-<td style="text-align: right;">0.0580</td>
-<td style="text-align: right;">0.5249</td>
-<td style="text-align: right;">124.47</td>
-<td style="text-align: right;">0.0029</td>
-<td style="text-align: right;">+0.0002</td>
-<td style="text-align: right;">0.960</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">0.1327</td>
+<td style="text-align: right;">0.0583</td>
+<td style="text-align: right;">0.5131</td>
+<td style="text-align: right;">128.31</td>
+<td style="text-align: right;">0.0025</td>
+<td style="text-align: right;">+0.0005</td>
+<td style="text-align: right;">0.744</td>
 </tr>
 <tr>
 <td>ML-100K</td>
 <td>SASRec</td>
 <td>expo</td>
-<td style="text-align: right;">0.02</td>
-<td style="text-align: right;">0.1327</td>
-<td style="text-align: right;">0.0582</td>
-<td style="text-align: right;">0.5048</td>
-<td style="text-align: right;">130.18</td>
-<td style="text-align: right;">0.0019</td>
-<td style="text-align: right;">+0.0004</td>
-<td style="text-align: right;">0.764</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.1274</td>
+<td style="text-align: right;">0.0567</td>
+<td style="text-align: right;">0.5331</td>
+<td style="text-align: right;">120.58</td>
+<td style="text-align: right;">0.0028</td>
+<td style="text-align: right;">-0.0011</td>
+<td style="text-align: right;">0.512</td>
 </tr>
 </tbody>
 </table>
-<h2 id="table-8-sweep-accuracy-bias-frontier">Table 8. λ sweep (accuracy ↔ bias frontier)</h2>
-<p><strong>ML-100K / BERT4Rec — cdr sweep</strong> (λ=0 is the unmodified model)</p>
+<h2 id="table-8-sweep-on-validation-accuracy-bias-frontier">Table 8. λ sweep on VALIDATION (accuracy ↔ bias frontier)</h2>
+<p>The sweep is computed on the validation split (where λ is selected); the test split is not used to choose λ.</p>
+<p><strong>ML-100K / BERT4Rec — cdr sweep on VALIDATION</strong> (λ=0 is the unmodified model)</p>
 <table>
 <thead>
 <tr>
@@ -1082,79 +1087,79 @@ all ratings retained, same per-user temporal split, MAE/RMSE on test.</p>
 </tr>
 <tr>
 <td style="text-align: right;">0.02</td>
-<td style="text-align: right;">0.1168</td>
-<td style="text-align: right;">0.0550</td>
-<td style="text-align: right;">0.4151</td>
-<td style="text-align: right;">143.24</td>
-<td style="text-align: right;">0.0042</td>
+<td style="text-align: right;">0.1298</td>
+<td style="text-align: right;">0.0624</td>
+<td style="text-align: right;">0.4116</td>
+<td style="text-align: right;">147.04</td>
+<td style="text-align: right;">0.0043</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.05</td>
-<td style="text-align: right;">0.1189</td>
-<td style="text-align: right;">0.0564</td>
-<td style="text-align: right;">0.4593</td>
-<td style="text-align: right;">132.12</td>
-<td style="text-align: right;">0.0073</td>
+<td style="text-align: right;">0.1245</td>
+<td style="text-align: right;">0.0606</td>
+<td style="text-align: right;">0.4461</td>
+<td style="text-align: right;">135.34</td>
+<td style="text-align: right;">0.0066</td>
 </tr>
 <tr>
-<td style="text-align: right;">0.1 <strong>←</strong></td>
-<td style="text-align: right;">0.1146</td>
-<td style="text-align: right;">0.0549</td>
-<td style="text-align: right;">0.5345</td>
-<td style="text-align: right;">112.04</td>
-<td style="text-align: right;">0.0180</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">0.1170</td>
+<td style="text-align: right;">0.0529</td>
+<td style="text-align: right;">0.5256</td>
+<td style="text-align: right;">113.85</td>
+<td style="text-align: right;">0.0161</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.15</td>
-<td style="text-align: right;">0.1083</td>
-<td style="text-align: right;">0.0499</td>
-<td style="text-align: right;">0.6001</td>
-<td style="text-align: right;">92.73</td>
-<td style="text-align: right;">0.0344</td>
+<td style="text-align: right;">0.0957</td>
+<td style="text-align: right;">0.0422</td>
+<td style="text-align: right;">0.5967</td>
+<td style="text-align: right;">94.44</td>
+<td style="text-align: right;">0.0303</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.2</td>
-<td style="text-align: right;">0.0881</td>
-<td style="text-align: right;">0.0394</td>
-<td style="text-align: right;">0.6706</td>
-<td style="text-align: right;">73.75</td>
-<td style="text-align: right;">0.0545</td>
+<td style="text-align: right;">0.0649</td>
+<td style="text-align: right;">0.0280</td>
+<td style="text-align: right;">0.6581</td>
+<td style="text-align: right;">75.41</td>
+<td style="text-align: right;">0.0518</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.3</td>
-<td style="text-align: right;">0.0552</td>
-<td style="text-align: right;">0.0227</td>
-<td style="text-align: right;">0.7300</td>
-<td style="text-align: right;">46.22</td>
-<td style="text-align: right;">0.1056</td>
+<td style="text-align: right;">0.0543</td>
+<td style="text-align: right;">0.0209</td>
+<td style="text-align: right;">0.7224</td>
+<td style="text-align: right;">46.57</td>
+<td style="text-align: right;">0.0997</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.5</td>
-<td style="text-align: right;">0.0191</td>
-<td style="text-align: right;">0.0076</td>
-<td style="text-align: right;">0.7065</td>
-<td style="text-align: right;">21.18</td>
-<td style="text-align: right;">0.2012</td>
+<td style="text-align: right;">0.0170</td>
+<td style="text-align: right;">0.0077</td>
+<td style="text-align: right;">0.6934</td>
+<td style="text-align: right;">21.64</td>
+<td style="text-align: right;">0.1953</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.7</td>
 <td style="text-align: right;">0.0149</td>
-<td style="text-align: right;">0.0058</td>
-<td style="text-align: right;">0.6499</td>
-<td style="text-align: right;">13.27</td>
-<td style="text-align: right;">0.2731</td>
+<td style="text-align: right;">0.0063</td>
+<td style="text-align: right;">0.6416</td>
+<td style="text-align: right;">13.63</td>
+<td style="text-align: right;">0.2676</td>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">0.0085</td>
-<td style="text-align: right;">0.0030</td>
-<td style="text-align: right;">0.5677</td>
-<td style="text-align: right;">9.17</td>
-<td style="text-align: right;">0.3419</td>
+<td style="text-align: right;">0.0149</td>
+<td style="text-align: right;">0.0056</td>
+<td style="text-align: right;">0.5780</td>
+<td style="text-align: right;">9.45</td>
+<td style="text-align: right;">0.3362</td>
 </tr>
 </tbody>
 </table>
-<p><strong>ML-100K / LightGCN — cdr sweep</strong> (λ=0 is the unmodified model)</p>
+<p><strong>ML-100K / LightGCN — cdr sweep on VALIDATION</strong> (λ=0 is the unmodified model)</p>
 <table>
 <thead>
 <tr>
@@ -1177,79 +1182,79 @@ all ratings retained, same per-user temporal split, MAE/RMSE on test.</p>
 </tr>
 <tr>
 <td style="text-align: right;">0.02</td>
-<td style="text-align: right;">0.1008</td>
-<td style="text-align: right;">0.0492</td>
+<td style="text-align: right;">0.0924</td>
+<td style="text-align: right;">0.0442</td>
 <td style="text-align: right;">0.0787</td>
-<td style="text-align: right;">290.55</td>
+<td style="text-align: right;">291.25</td>
 <td style="text-align: right;">0.0014</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.05</td>
-<td style="text-align: right;">0.1008</td>
-<td style="text-align: right;">0.0494</td>
+<td style="text-align: right;">0.0913</td>
+<td style="text-align: right;">0.0438</td>
 <td style="text-align: right;">0.0780</td>
-<td style="text-align: right;">289.00</td>
+<td style="text-align: right;">289.70</td>
 <td style="text-align: right;">0.0033</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.1</td>
-<td style="text-align: right;">0.1019</td>
-<td style="text-align: right;">0.0493</td>
+<td style="text-align: right;">0.0955</td>
+<td style="text-align: right;">0.0444</td>
 <td style="text-align: right;">0.0780</td>
-<td style="text-align: right;">285.35</td>
+<td style="text-align: right;">285.87</td>
 <td style="text-align: right;">0.0076</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.15</td>
-<td style="text-align: right;">0.1040</td>
-<td style="text-align: right;">0.0498</td>
-<td style="text-align: right;">0.0870</td>
-<td style="text-align: right;">280.02</td>
+<td style="text-align: right;">0.0977</td>
+<td style="text-align: right;">0.0465</td>
+<td style="text-align: right;">0.0856</td>
+<td style="text-align: right;">280.65</td>
 <td style="text-align: right;">0.0093</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.2</td>
-<td style="text-align: right;">0.1019</td>
-<td style="text-align: right;">0.0493</td>
-<td style="text-align: right;">0.0877</td>
-<td style="text-align: right;">274.27</td>
+<td style="text-align: right;">0.0934</td>
+<td style="text-align: right;">0.0450</td>
+<td style="text-align: right;">0.0863</td>
+<td style="text-align: right;">274.90</td>
 <td style="text-align: right;">0.0101</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.3 <strong>←</strong></td>
-<td style="text-align: right;">0.0987</td>
-<td style="text-align: right;">0.0491</td>
+<td style="text-align: right;">0.0955</td>
+<td style="text-align: right;">0.0449</td>
 <td style="text-align: right;">0.1050</td>
-<td style="text-align: right;">253.04</td>
+<td style="text-align: right;">253.63</td>
 <td style="text-align: right;">0.0104</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.5</td>
-<td style="text-align: right;">0.0244</td>
-<td style="text-align: right;">0.0115</td>
-<td style="text-align: right;">0.0981</td>
-<td style="text-align: right;">47.99</td>
+<td style="text-align: right;">0.0414</td>
+<td style="text-align: right;">0.0172</td>
+<td style="text-align: right;">0.0988</td>
+<td style="text-align: right;">48.02</td>
 <td style="text-align: right;">0.0111</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.7</td>
-<td style="text-align: right;">0.0138</td>
-<td style="text-align: right;">0.0070</td>
+<td style="text-align: right;">0.0170</td>
+<td style="text-align: right;">0.0062</td>
 <td style="text-align: right;">0.0808</td>
-<td style="text-align: right;">17.24</td>
+<td style="text-align: right;">17.23</td>
 <td style="text-align: right;">0.0125</td>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
-<td style="text-align: right;">0.0032</td>
-<td style="text-align: right;">0.0010</td>
+<td style="text-align: right;">0.0085</td>
+<td style="text-align: right;">0.0048</td>
 <td style="text-align: right;">0.0773</td>
 <td style="text-align: right;">9.45</td>
 <td style="text-align: right;">0.0169</td>
 </tr>
 </tbody>
 </table>
-<p><strong>ML-100K / SASRec — cdr sweep</strong> (λ=0 is the unmodified model)</p>
+<p><strong>ML-100K / SASRec — cdr sweep on VALIDATION</strong> (λ=0 is the unmodified model)</p>
 <table>
 <thead>
 <tr>
@@ -1271,76 +1276,76 @@ all ratings retained, same per-user temporal split, MAE/RMSE on test.</p>
 <td style="text-align: right;">0.0013</td>
 </tr>
 <tr>
-<td style="text-align: right;">0.02 <strong>←</strong></td>
-<td style="text-align: right;">0.1327</td>
-<td style="text-align: right;">0.0582</td>
-<td style="text-align: right;">0.5048</td>
-<td style="text-align: right;">130.18</td>
-<td style="text-align: right;">0.0019</td>
+<td style="text-align: right;">0.02</td>
+<td style="text-align: right;">0.1287</td>
+<td style="text-align: right;">0.0584</td>
+<td style="text-align: right;">0.4917</td>
+<td style="text-align: right;">131.63</td>
+<td style="text-align: right;">0.0011</td>
 </tr>
 <tr>
-<td style="text-align: right;">0.05</td>
-<td style="text-align: right;">0.1274</td>
-<td style="text-align: right;">0.0567</td>
-<td style="text-align: right;">0.5331</td>
-<td style="text-align: right;">120.58</td>
-<td style="text-align: right;">0.0028</td>
+<td style="text-align: right;">0.05 <strong>←</strong></td>
+<td style="text-align: right;">0.1319</td>
+<td style="text-align: right;">0.0600</td>
+<td style="text-align: right;">0.5214</td>
+<td style="text-align: right;">122.47</td>
+<td style="text-align: right;">0.0020</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.1</td>
-<td style="text-align: right;">0.1263</td>
-<td style="text-align: right;">0.0539</td>
-<td style="text-align: right;">0.5884</td>
-<td style="text-align: right;">105.23</td>
-<td style="text-align: right;">0.0055</td>
+<td style="text-align: right;">0.1191</td>
+<td style="text-align: right;">0.0532</td>
+<td style="text-align: right;">0.5753</td>
+<td style="text-align: right;">107.08</td>
+<td style="text-align: right;">0.0044</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.15</td>
-<td style="text-align: right;">0.1083</td>
-<td style="text-align: right;">0.0460</td>
-<td style="text-align: right;">0.6333</td>
-<td style="text-align: right;">89.70</td>
-<td style="text-align: right;">0.0084</td>
+<td style="text-align: right;">0.1117</td>
+<td style="text-align: right;">0.0482</td>
+<td style="text-align: right;">0.6278</td>
+<td style="text-align: right;">92.25</td>
+<td style="text-align: right;">0.0068</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.2</td>
-<td style="text-align: right;">0.0934</td>
-<td style="text-align: right;">0.0410</td>
-<td style="text-align: right;">0.6823</td>
-<td style="text-align: right;">75.92</td>
-<td style="text-align: right;">0.0119</td>
+<td style="text-align: right;">0.0968</td>
+<td style="text-align: right;">0.0413</td>
+<td style="text-align: right;">0.6706</td>
+<td style="text-align: right;">78.30</td>
+<td style="text-align: right;">0.0106</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.3</td>
-<td style="text-align: right;">0.0807</td>
-<td style="text-align: right;">0.0348</td>
-<td style="text-align: right;">0.7610</td>
-<td style="text-align: right;">55.51</td>
-<td style="text-align: right;">0.0251</td>
+<td style="text-align: right;">0.0702</td>
+<td style="text-align: right;">0.0304</td>
+<td style="text-align: right;">0.7521</td>
+<td style="text-align: right;">57.18</td>
+<td style="text-align: right;">0.0260</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.5</td>
-<td style="text-align: right;">0.0414</td>
-<td style="text-align: right;">0.0169</td>
-<td style="text-align: right;">0.8128</td>
-<td style="text-align: right;">31.11</td>
-<td style="text-align: right;">0.0867</td>
+<td style="text-align: right;">0.0383</td>
+<td style="text-align: right;">0.0148</td>
+<td style="text-align: right;">0.8163</td>
+<td style="text-align: right;">31.61</td>
+<td style="text-align: right;">0.0882</td>
 </tr>
 <tr>
 <td style="text-align: right;">0.7</td>
 <td style="text-align: right;">0.0223</td>
-<td style="text-align: right;">0.0095</td>
-<td style="text-align: right;">0.7928</td>
-<td style="text-align: right;">20.41</td>
-<td style="text-align: right;">0.1490</td>
+<td style="text-align: right;">0.0090</td>
+<td style="text-align: right;">0.7838</td>
+<td style="text-align: right;">20.89</td>
+<td style="text-align: right;">0.1466</td>
 </tr>
 <tr>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">0.0170</td>
-<td style="text-align: right;">0.0067</td>
-<td style="text-align: right;">0.7293</td>
-<td style="text-align: right;">13.93</td>
-<td style="text-align: right;">0.2123</td>
+<td style="text-align: right;">0.0064</td>
+<td style="text-align: right;">0.7203</td>
+<td style="text-align: right;">14.05</td>
+<td style="text-align: right;">0.2086</td>
 </tr>
 </tbody>
 </table>

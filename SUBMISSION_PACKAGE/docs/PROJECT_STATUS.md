@@ -33,7 +33,7 @@ what remains. Update it whenever a job completes.
 - [x] Final CDR refresh for all 3 deep models, final report regeneration
 - [x] Key-findings narrative with actual tuned numbers, honest "tuning hurt
   BERT4Rec" disclosure, p-value clamp fix
-- [~] Optional Phase 2 (multi-seed, full grids, ML-1M deep, related work) — STARTED
+- [x] Optional Phase 2 (multi-seed, full grids, ML-1M deep, related work) — COMPLETE
   - [x] MAE / RMSE track (`rating_eval.py`, Table 3, both datasets)
   - [x] `apply_recbole_patches.py` (idempotent, tested)
   - [x] `requirements.txt`, `GPU_SETUP.md`
@@ -45,7 +45,7 @@ what remains. Update it whenever a job completes.
   - [x] Multi-seed table + variance discussion integrated into report (Table 3, §5.1)
   - [x] ML-1M reduced-budget results DONE: SASRec 5 ep HR 0.1944 / NDCG 0.0973;
     LightGCN 10 ep HR 0.0648 / NDCG 0.0328 (Table 10, single-seed/exploratory).
-  - [~] Full 3-seed ML-1M via `chunk_seed.py` (checkpoint resume works):
+  - [x] Full 3-seed ML-1M via `chunk_seed.py` (checkpoint resume works):
     - [x] LightGCN seed 2026: 25 ep, HR@10 0.0696 / NDCG@10 0.0348
     - [x] LightGCN seed 2027: 25 ep, HR@10 0.0692 / NDCG@10 0.0348
     - [x] LightGCN seed 2028: 25 ep, HR@10 0.0697 / NDCG@10 0.0351
@@ -73,10 +73,10 @@ what remains. Update it whenever a job completes.
   full-grid base scores (BERT4Rec `expo` λ=0.1 gives +0.1356 coverage, p<0.001).
 - [ ] Stronger debiasing baselines: learned re-ranker, popularity-estimator
   sensitivity, head/tail user fairness.
-- [ ] Path A (May 2027): IEEE LaTeX template, BibTeX, anonymised PDF.
-  - [ ] Full grids, final writeup
+- [ ] Path A (May 2027): IEEE LaTeX template, BibTeX, anonymised PDF,
+      final number cross-check.
 
-**7-step remaining list status: 6 complete, 0 in progress, 1 pending (optional).**
+**Status: core + Phase 2 + Path B experiments COMPLETE; only Path A formatting remains.**
 
 Final tuned BERT4Rec: HR@10 0.1125, NDCG@10 0.0546 — *worse* than the
 default-run best checkpoint (0.1200 / 0.0555); both rows retained in the report.

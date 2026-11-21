@@ -22,8 +22,9 @@ metrics, 3-seed significance testing, and MAE/RMSE rating prediction.
 | LightGCN (tuned, 3 seeds) | 0.1001 ± 0.0039 | 0.0491 ± 0.0029 | 0.0840 |
 | ALS (3 seeds) | 0.0888 | 0.0438 | 0.4131 |
 
-CDR / expo re-ranking gives significant coverage gains (up to +0.1356, p<0.001)
-at no significant accuracy loss.
+CDR / expo re-ranking (λ selected on validation, test touched once) gives
+significant coverage gains (up to +0.0472, p<0.001) at no significant accuracy
+loss.
 
 ## Status (2026-11-21)
 - [x] ML-100K study, template alignment, full 4-point grids, 3 seeds, significance

@@ -59,8 +59,9 @@ Convert to IEEE BibTeX before camera-ready.
 > bootstrap shows the deep models occupy a narrow accuracy band. We then
 > introduce Calibrated Debiasing Re-ranking (CDR), a post-hoc inverse-propensity
 > re-ranker with a single strength parameter λ selected by a do-no-harm rule.
-> CDR and its exposure-based ablation yield significant coverage gains (up to
-> +0.1356, p < 0.001) at no significant NDCG loss. We report the full accuracy/bias
+> with λ selected on validation and test touched once, CDR and its ablations
+> yield significant coverage gains (up to +0.0472, p < 0.001) at no significant
+> NDCG loss. We report the full accuracy/bias
 > Pareto frontier, two ablations, MAE/RMSE for the classical algorithms, and
 > all limitation details needed to reproduce the study.
 
