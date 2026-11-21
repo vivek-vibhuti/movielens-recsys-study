@@ -68,9 +68,26 @@ accuracy loss. See Table 7 and `debias_pareto.svg`.
 - [ ] Remaining: stronger debiasing baselines (learned re-ranker, popularity-estimator
       sensitivity, head/tail user fairness), then IEEE 10-page formatting in May 2027
 
+## Comparison: what is improved, what is novel
+
+| Aspect | Typical practice | This project |
+|---|---|---|
+| Protocol | Model-specific splits/sampling | One frozen temporal leave-one-out for all 9 models |
+| Tuning | Test used for selection | Validation-only 4-point grids; test touched once |
+| Variance | Single seed | 3 seeds (mean ± std) + paired bootstrap |
+| Metrics | Accuracy only | + coverage, AvgPop, Tail%, Precision@10, MAE/RMSE |
+| Debiasing | Fixed-strength re-ranker | CDR + 2 ablations, λ sweep, do-no-harm, Pareto, significance |
+
+**Novel packaging (not a new algorithm):**
+- Do-no-harm λ selection (largest λ with ≤1% NDCG loss).
+- Explicit accuracy↔bias Pareto frontier with two ablations under one protocol.
+- Bootstrap significance testing on beyond-accuracy metrics (coverage).
+
+**Improved rigor (not novelty):** frozen protocol, validation-only tuning,
+3 seeds, error bars, MAE/RMSE + Precision, honest negative results.
+
 ## Honest novelty / readiness note
-The manuscript is **submission-shaped but not yet camera-ready**: the protocol is
-rigorous and multi-seed, but the debiasing method (CDR) is a post-hoc
-inverse-propensity re-ranker in the lineage of Steck (2018) and Yang et al.
-(2018). The contribution is the *reproducible comparison and do-no-harm framing*,
-not a fundamentally new algorithm. Frame it accordingly in the paper.
+The manuscript is **submission-shaped but not yet camera-ready**: CDR is a
+post-hoc inverse-propensity re-ranker in the lineage of Steck (2018) and Yang
+et al. (2018). The contribution is the *reproducible comparison, do-no-harm
+selection and Pareto framing*, not a new algorithm. Frame it accordingly.

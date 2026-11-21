@@ -30,12 +30,40 @@ at no significant accuracy loss.
 - [x] ICDM 2027 plan and abstract draft
 - [~] Remaining: stronger debiasing baselines, IEEE 10-page formatting (May 2027)
 
-## Honest note
-This is a rigorous, submission-shaped **empirical study**, not a claim of a
-fundamentally new algorithm: CDR is a post-hoc inverse-propensity re-ranker in
-the lineage of Steck (2018) and Yang et al. (2018). The contribution is the
-reproducible comparison, do-no-harm selection, Pareto frontier, and honest
-seed-variance analysis.
+## What is improved vs. typical practice
+
+| Aspect | Typical recommender comparison | This project |
+|---|---|---|
+| Protocol | Each model often gets its own split / sampling | **One frozen temporal leave-one-out** across all 9 models, validated in two independent implementations |
+| Tuning | Test set used for model selection | **Validation-only** 4-point grids; test touched **once** per model |
+| Variance | Single seed, point estimates | **3 seeds** (mean ± std) + paired bootstrap over users |
+| Metrics | Accuracy only (HR/NDCG) | Accuracy **+** coverage, average popularity, tail %, **Precision@10**, **MAE/RMSE** track |
+| Baselines | A few models | All required 5 algorithms + ALS + 3 deep models |
+| Debiasing | One re-ranker, fixed strength | CDR + 2 ablations, λ sweep, **do-no-harm** rule, Pareto frontier, significance tests |
+| Reproducibility | Often incomplete | Scripts, patches doc, GPU setup, private repo, submission package |
+
+## What is genuinely novel vs. what is improved rigor
+
+**Novel contribution (packaging, not a new algorithm):**
+- A **do-no-harm selection rule** for a debiasing re-ranker: choose the largest λ
+  whose NDCG loss stays within 1%, instead of an arbitrary λ.
+- An explicit **accuracy ↔ popularity-bias Pareto frontier** with two ablations
+  (multiplicative CDR, additive `addpen`, exposure-style `expo`) evaluated under
+  the *same* frozen protocol.
+- **Paired-bootstrap significance testing** on beyond-accuracy metrics (coverage),
+  which debiasing papers rarely report.
+
+**Improved rigor (not novelty):**
+- Identical frozen protocol, validation-only tuning, 3 seeds, error bars.
+- MAE/RMSE + Precision for the classical algorithms and full grid search.
+- Honest reporting that tuned BERT4Rec < default, and that ALS's original
+  single-seed score was lucky.
+
+**Honest bottom line:** CDR itself is a post-hoc inverse-propensity re-ranker in
+the lineage of Steck (2018) and Yang et al. (2018) — we cite them. The paper's
+value is the rigorous, reproducible comparison and the do-no-harm/Pareto
+framing, **not** a claim of inventing a fundamentally new algorithm. Reviewers
+should see a strong empirical study, not a novelty overclaim.
 
 See [`SUBMISSION_PACKAGE/README.md`](SUBMISSION_PACKAGE/README.md) for the full
 file index, reproduction commands, and limitations.
