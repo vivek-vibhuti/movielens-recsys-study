@@ -1,0 +1,63 @@
+# Submission package — MovieLens recommender study
+
+Generated 2026-11-21. This folder contains a clean, submission-ready copy of
+all deliverables. The main manuscript is `report/recsys_deep_eval_report.md`
+(HTML: `report/recsys_deep_eval_report.html`).
+
+## Contents
+
+### `report/` — manuscript
+- `recsys_deep_eval_report.md` / `.html` — **main report** (Introduction, Related
+  Work, Protocol, Models, CDR, Results with 11 tables, Limitations, Reproduction,
+  References). This is the document to submit / format for IEEE.
+- `Recommendation_Systems_Conference_Research_Report.*` — earlier deep-research
+  background report (context, not the main manuscript).
+- `recsys_evaluation_report.md` — early baseline report (context).
+
+### `results/` — tables and raw numbers
+- `recsys_all_results.md` — the unified 11-table summary.
+- `baseline_multiseed.md/.json` — classical baselines over 3 seeds.
+- `significance_results.md/.json` — paired-bootstrap model comparisons.
+- `rating_classical_results.md/.json` — MAE/RMSE for the 5 required algorithms.
+- `multiseed_results.md/.json` — 3-seed deep-model summary.
+- `tuning_ml100k_*_full.json` — full 4-point grid search results.
+- `seed_ml100k_*_full_s*.json` — per-seed full-grid deep results.
+- `seed_ml1m_*.json` — ML-1M deep results.
+- `debias_ml100k_*.json` — CDR / addpen / expo sweeps + bootstrap.
+- `rating_results.json`, `recsys_results_r4*.txt` — raw baseline outputs.
+
+### `figures/`
+- `workflow.svg` — experimental workflow diagram (for §3).
+- `recsys_combined.svg` — accuracy + beyond-accuracy comparison chart.
+- `debias_pareto.svg` — accuracy ↔ popularity-bias frontier.
+- `recsys_results_r4.svg` — classical baseline chart.
+
+### `code/` — reproducible pipeline
+All scripts used to produce the results. Run `md2html.py` to rebuild HTML;
+`make_report.py` regenerates all tables/charts and injects them into the report.
+
+### `docs/`
+- `ICDM2027_submission.md` — target venue plan, 10-page structure, abstract,
+  compliance checklist, full-grid results.
+- `PROJECT_STATUS.md` — complete work log and honest limitations.
+- `RECBOLE_PATCHES.md` — the 5 site-packages patches + torch.load shim.
+- `GPU_SETUP.md` — CUDA venv setup for the RTX 4050.
+- `requirements.txt`, `apply_recbole_patches.py` — environment reproduction.
+
+## Key numbers (ML-100K, frozen temporal leave-one-out, k=10)
+
+| Model | HR@10 | NDCG@10 | Coverage@10 |
+|---|---:|---:|---:|
+| SASRec (tuned, 3 seeds) | 0.1316 ± 0.0038 | 0.0579 ± 0.0009 | 0.5412 |
+| BERT4Rec (tuned, 3 seeds) | 0.1139 ± 0.0033 | 0.0557 ± 0.0008 | 0.3748 |
+| LightGCN (tuned, 3 seeds) | 0.1001 ± 0.0039 | 0.0491 ± 0.0029 | 0.0840 |
+| ALS (3 seeds) | 0.0888 | 0.0438 | 0.4131 |
+
+CDR/expo: significant coverage gains (up to +0.1356, p<0.001) at no significant
+accuracy loss. See Table 7 and `debias_pareto.svg`.
+
+## Status
+ML-100K study and template alignment: **complete**.
+Full 4-point grids, 3-seed runs, significance tests: **complete**.
+ICDM 2027 preparation: in progress (see ICDM2027_submission.md).
+Remaining: stronger debiasing baselines, IEEE camera-ready formatting (May 2027).

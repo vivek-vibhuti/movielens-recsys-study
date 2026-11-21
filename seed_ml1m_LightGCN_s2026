@@ -1,0 +1,21 @@
+{
+  "dataset": "ml1m",
+  "model": "LightGCN",
+  "seed": 2026,
+  "config": {
+    "learning_rate": 0.001,
+    "reg_weight": 1e-05
+  },
+  "chunk_end": 25,
+  "best_valid": 0.0251,
+  "chunk_seconds": 103.3,
+  "test_result": {
+    "recall@10": 0.0696,
+    "ndcg@10": 0.0348,
+    "hit@10": 0.0696,
+    "mrr@10": 0.0243,
+    "itemcoverage@10": 0.2125,
+    "averagepopularity@10": 1485.1463,
+    "tailpercentage@10": 0.0003
+  }
+}

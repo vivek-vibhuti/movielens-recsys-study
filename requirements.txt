@@ -1,0 +1,16 @@
+# Reproducible environment (tested on Python 3.11.9, Windows)
+# RecBole 1.2.1 predates NumPy 2.x / SciPy 1.12 / PyTorch 2.6.
+# After installing, run:  python apply_recbole_patches.py
+
+recbole==1.2.1
+numpy>=2.0
+scipy>=1.12
+pandas>=2.0
+torch>=2.1            # CPU build is sufficient; see GPU_SETUP.md for CUDA
+tensorboard
+tqdm
+pyyaml
+markdown             # only for md2html.py
+
+# The scripts set OMP/MKL/OPENBLAS_NUM_THREADS before importing torch.
+# Use RECSYS_THREADS=6..8 on the i5 laptop; 14+ threads cause thrashing.

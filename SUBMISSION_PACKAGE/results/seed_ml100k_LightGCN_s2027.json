@@ -1,0 +1,22 @@
+{
+  "dataset": "ml100k",
+  "model": "LightGCN",
+  "seed": 2027,
+  "config": {
+    "learning_rate": 0.001,
+    "reg_weight": 1e-05
+  },
+  "valid_score": 0.0304,
+  "test_result": {
+    "recall@10": 0.1051,
+    "ndcg@10": 0.0528,
+    "hit@10": 0.1051,
+    "mrr@10": 0.0373,
+    "itemcoverage@10": 0.0939,
+    "averagepopularity@10": 267.9515,
+    "tailpercentage@10": 0.0011
+  },
+  "epochs_run": 18,
+  "best_epoch": 6,
+  "train_seconds": 42.8
+}

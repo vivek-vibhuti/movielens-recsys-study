@@ -1,0 +1,65 @@
+{
+  "dataset": "ML-100K",
+  "protocol": "all ratings 1-5, per-user temporal leave-one-out, validation-only tuning",
+  "models": {
+    "Popularity": {
+      "valid": {
+        "MAE": 1.0053771824845645,
+        "RMSE": 1.195240066548564
+      },
+      "test": {
+        "MAE": 1.031081412837418,
+        "RMSE": 1.2300359739686246
+      }
+    },
+    "UserKNN": {
+      "selected": {
+        "k": 20
+      },
+      "valid": {
+        "RMSE": 1.0800387627245556
+      },
+      "test": {
+        "MAE": 0.9094107122876396,
+        "RMSE": 1.1496174041861518
+      }
+    },
+    "ItemKNN": {
+      "selected": {
+        "k": 20
+      },
+      "valid": {
+        "RMSE": 1.0686695673990652
+      },
+      "test": {
+        "MAE": 0.8975779238067774,
+        "RMSE": 1.124744160593476
+      }
+    },
+    "SVD": {
+      "selected": {
+        "rank": 16,
+        "reg": 0.1
+      },
+      "valid": {
+        "RMSE": 0.9884591751062854
+      },
+      "test": {
+        "MAE": 0.8193672724650174,
+        "RMSE": 1.0386776213993012
+      }
+    },
+    "Hybrid": {
+      "selected": {
+        "alpha": 0.25
+      },
+      "valid": {
+        "RMSE": 0.9956932069495971
+      },
+      "test": {
+        "MAE": 0.839223476048506,
+        "RMSE": 1.052124236953718
+      }
+    }
+  }
+}

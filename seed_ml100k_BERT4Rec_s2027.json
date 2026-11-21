@@ -1,0 +1,23 @@
+{
+  "dataset": "ml100k",
+  "model": "BERT4Rec",
+  "seed": 2027,
+  "config": {
+    "learning_rate": 0.0005,
+    "hidden_dropout_prob": 0.3,
+    "attn_dropout_prob": 0.3
+  },
+  "valid_score": 0.0416,
+  "test_result": {
+    "recall@10": 0.1062,
+    "ndcg@10": 0.0518,
+    "hit@10": 0.1062,
+    "mrr@10": 0.0355,
+    "itemcoverage@10": 0.404,
+    "averagepopularity@10": 142.4856,
+    "tailpercentage@10": 0.0039
+  },
+  "epochs_run": 40,
+  "best_epoch": 22,
+  "train_seconds": 790.2
+}

@@ -1,0 +1,10 @@
+ML-100k	GlobalMean	test_MAE=1.0311	test_RMSE=1.2300	
+ML-100k	UserMean	test_MAE=0.9421	test_RMSE=1.1915	
+ML-100k	ItemMean	test_MAE=0.9042	test_RMSE=1.1279	
+ML-100k	BiasedBaseline	test_MAE=0.8688	test_RMSE=1.1053	
+ML-100k	BiasedMF	test_MAE=0.8194	test_RMSE=1.0387	rank=16, reg=0.1, epochs_best=37
+ML-1m	GlobalMean	test_MAE=0.9816	test_RMSE=1.1682	
+ML-1m	UserMean	test_MAE=0.8865	test_RMSE=1.1116	
+ML-1m	ItemMean	test_MAE=0.8219	test_RMSE=1.0232	
+ML-1m	BiasedBaseline	test_MAE=0.7814	test_RMSE=0.9960	
+ML-1m	BiasedMF	test_MAE=0.7172	test_RMSE=0.9051	rank=32, reg=0.05, epochs_best=29

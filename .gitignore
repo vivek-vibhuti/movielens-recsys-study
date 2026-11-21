@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment (large)
+.venv-gpu/
+
+# Data / model artifacts (large or regenerable)
+data/
+checkpoints/
+scores/
+log_tensorboard/
+_ck/
+
+# Logs and temporary diagnostics
+*.log
+*.out
+probe_*.py
+diag_*.py
+profile_threads.py
+patch_scipy.py
+_tmp_*.json
+_probe_*.json
+_chunk*.json
+seed_ml1m_LightGCN_s2026            # no-extension leftover
+seed_ml1m_LightGCN_s2026.chunk.json
+seed_ml1m_LightGCN_s2027.json.chunk.json
+seed_ml1m_LightGCN_s2028.json.chunk.json
+smoke_gpu.log
+
+# Old / backup results
+recsys_results_r4.backup.txt
+recsys_results.txt
+recsys_results.svg
+recsys_results_r4.svg
+
+# Temporary PowerShell drivers (keep only the reusable ones if desired)
+_install_gpu.ps1
+_show_grids.py

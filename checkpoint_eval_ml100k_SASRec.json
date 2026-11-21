@@ -1,0 +1,14 @@
+{
+  "dataset": "ml100k",
+  "model": "SASRec",
+  "checkpoint": "checkpoints\\SASRec-Nov-20-2026_18-02-44.pth",
+  "test_result": {
+    "recall@10": 0.1285,
+    "ndcg@10": 0.0619,
+    "hit@10": 0.1285,
+    "mrr@10": 0.0418,
+    "itemcoverage@10": 0.3446,
+    "averagepopularity@10": 149.8791,
+    "tailpercentage@10": 0.0006
+  }
+}

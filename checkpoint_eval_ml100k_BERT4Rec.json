@@ -1,0 +1,14 @@
+{
+  "dataset": "ml100k",
+  "model": "BERT4Rec",
+  "checkpoint": "checkpoints\\BERT4Rec-Nov-20-2026_17-06-20.pth",
+  "test_result": {
+    "recall@10": 0.12,
+    "ndcg@10": 0.0555,
+    "hit@10": 0.12,
+    "mrr@10": 0.0364,
+    "itemcoverage@10": 0.547,
+    "averagepopularity@10": 130.7843,
+    "tailpercentage@10": 0.0064
+  }
+}

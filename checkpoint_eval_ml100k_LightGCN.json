@@ -1,0 +1,14 @@
+{
+  "dataset": "ml100k",
+  "model": "LightGCN",
+  "checkpoint": "checkpoints\\LightGCN-Nov-20-2026_19-06-52.pth",
+  "test_result": {
+    "recall@10": 0.086,
+    "ndcg@10": 0.0419,
+    "hit@10": 0.086,
+    "mrr@10": 0.0289,
+    "itemcoverage@10": 0.0698,
+    "averagepopularity@10": 304.4297,
+    "tailpercentage@10": 0.0022
+  }
+}

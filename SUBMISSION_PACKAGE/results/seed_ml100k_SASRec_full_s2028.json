@@ -1,0 +1,23 @@
+{
+  "dataset": "ml100k",
+  "model": "SASRec",
+  "seed": 2028,
+  "config": {
+    "learning_rate": 0.001,
+    "hidden_dropout_prob": 0.3,
+    "attn_dropout_prob": 0.3
+  },
+  "valid_score": 0.037,
+  "test_result": {
+    "recall@10": 0.1348,
+    "ndcg@10": 0.059,
+    "hit@10": 0.1348,
+    "mrr@10": 0.0364,
+    "itemcoverage@10": 0.6347,
+    "averagepopularity@10": 123.7961,
+    "tailpercentage@10": 0.0091
+  },
+  "epochs_run": 32,
+  "best_epoch": 20,
+  "train_seconds": 571.0
+}

@@ -1,0 +1,10 @@
+{
+  "dataset": "ml1m",
+  "model": "LightGCN",
+  "selected_config": {
+    "learning_rate": 0.001,
+    "reg_weight": 1e-05
+  },
+  "config_source": "transferred from ML-100K validation (frozen across datasets)",
+  "note": "ML-1M deep baseline; no ML-1M-specific hyperparameter tuning performed"
+}

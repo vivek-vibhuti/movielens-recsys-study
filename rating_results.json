@@ -1,0 +1,110 @@
+{
+  "100k": {
+    "dataset": "ML-100k",
+    "n_users": 943,
+    "n_items": 1682,
+    "n_train": 98114,
+    "n_valid": 943,
+    "n_test": 943,
+    "skipped_users": 0,
+    "models": {
+      "GlobalMean": {
+        "test": {
+          "MAE": 1.031081412837418,
+          "RMSE": 1.2300359739686246
+        },
+        "selected": {}
+      },
+      "UserMean": {
+        "test": {
+          "MAE": 0.9421185425964509,
+          "RMSE": 1.1915074375558854
+        },
+        "selected": {}
+      },
+      "ItemMean": {
+        "test": {
+          "MAE": 0.9041674541991208,
+          "RMSE": 1.1278729460662051
+        },
+        "selected": {}
+      },
+      "BiasedBaseline": {
+        "test": {
+          "MAE": 0.8688014500908153,
+          "RMSE": 1.1052805980496279
+        },
+        "selected": {}
+      },
+      "BiasedMF": {
+        "selected": {
+          "rank": 16,
+          "reg": 0.1,
+          "epochs_best": 37
+        },
+        "valid": {
+          "MAE": 0.7830101860836425,
+          "RMSE": 0.9884591751062854
+        },
+        "test": {
+          "MAE": 0.8193672724650174,
+          "RMSE": 1.0386776213993012
+        }
+      }
+    }
+  },
+  "1m": {
+    "dataset": "ML-1m",
+    "n_users": 6040,
+    "n_items": 3952,
+    "n_train": 988129,
+    "n_valid": 6040,
+    "n_test": 6040,
+    "skipped_users": 0,
+    "models": {
+      "GlobalMean": {
+        "test": {
+          "MAE": 0.9815683682987498,
+          "RMSE": 1.1681814231372358
+        },
+        "selected": {}
+      },
+      "UserMean": {
+        "test": {
+          "MAE": 0.8864836601269416,
+          "RMSE": 1.1115847595848052
+        },
+        "selected": {}
+      },
+      "ItemMean": {
+        "test": {
+          "MAE": 0.8218967797396276,
+          "RMSE": 1.0232420090378886
+        },
+        "selected": {}
+      },
+      "BiasedBaseline": {
+        "test": {
+          "MAE": 0.7814208405868784,
+          "RMSE": 0.9959635311360148
+        },
+        "selected": {}
+      },
+      "BiasedMF": {
+        "selected": {
+          "rank": 32,
+          "reg": 0.05,
+          "epochs_best": 29
+        },
+        "valid": {
+          "MAE": 0.6961591906973899,
+          "RMSE": 0.8846917485676508
+        },
+        "test": {
+          "MAE": 0.7171620322168376,
+          "RMSE": 0.9050687121746459
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="430" font-family="Segoe UI, Arial, sans-serif">
+<rect width="980" height="430" fill="#ffffff"/>
+<text x="490.0" y="24" text-anchor="middle" font-size="15" font-weight="600" fill="#0b3d66">Recommender benchmark - temporal leave-one-out (test)</text>
+<line x1="56.0" y1="360.0" x2="506.0" y2="360.0" stroke="#e3e8ee" stroke-width="1"/>
+<text x="50.0" y="364.0" text-anchor="end" font-size="10" fill="#666">0.000</text>
+<line x1="56.0" y1="281.5" x2="506.0" y2="281.5" stroke="#e3e8ee" stroke-width="1"/>
+<text x="50.0" y="285.5" text-anchor="end" font-size="10" fill="#666">0.028</text>
+<line x1="56.0" y1="203.0" x2="506.0" y2="203.0" stroke="#e3e8ee" stroke-width="1"/>
+<text x="50.0" y="207.0" text-anchor="end" font-size="10" fill="#666">0.057</text>
+<line x1="56.0" y1="124.5" x2="506.0" y2="124.5" stroke="#e3e8ee" stroke-width="1"/>
+<text x="50.0" y="128.5" text-anchor="end" font-size="10" fill="#666">0.085</text>
+<line x1="56.0" y1="46.0" x2="506.0" y2="46.0" stroke="#e3e8ee" stroke-width="1"/>
+<text x="50.0" y="50.0" text-anchor="end" font-size="10" fill="#666">0.113</text>
+<rect x="67.2" y="198.3" width="50.5" height="161.7" fill="#0b5cad"/>
+<text x="92.5" y="195.3" text-anchor="middle" font-size="8.5" fill="#333">0.058</text>
+<text x="93.5" y="376" text-anchor="middle" font-size="10.5" fill="#333">Popularity</text>
+<rect x="142.2" y="154.2" width="50.5" height="205.8" fill="#0b5cad"/>
+<text x="167.5" y="151.2" text-anchor="middle" font-size="8.5" fill="#333">0.074</text>
+<text x="168.5" y="376" text-anchor="middle" font-size="10.5" fill="#333">ItemKNN</text>
+<rect x="217.2" y="98.3" width="50.5" height="261.7" fill="#0b5cad"/>
+<text x="242.5" y="95.3" text-anchor="middle" font-size="8.5" fill="#333">0.094</text>
+<text x="243.5" y="376" text-anchor="middle" font-size="10.5" fill="#333">UserKNN</text>
+<rect x="292.2" y="113.0" width="50.5" height="247.0" fill="#0b5cad"/>
+<text x="317.5" y="110.0" text-anchor="middle" font-size="8.5" fill="#333">0.089</text>
+<text x="318.5" y="376" text-anchor="middle" font-size="10.5" fill="#333">SVD</text>
+<rect x="367.2" y="113.0" width="50.5" height="247.0" fill="#0b5cad"/>
+<text x="392.5" y="110.0" text-anchor="middle" font-size="8.5" fill="#333">0.089</text>
+<text x="393.5" y="376" text-anchor="middle" font-size="10.5" fill="#333">Hybrid</text>
+<rect x="442.2" y="104.2" width="50.5" height="255.8" fill="#0b5cad"/>
+<text x="467.5" y="101.2" text-anchor="middle" font-size="8.5" fill="#333">0.092</text>
+<text x="468.5" y="376" text-anchor="middle" font-size="10.5" fill="#333">ALS</text>
+<text x="281.0" y="32" text-anchor="middle" font-size="13" font-weight="600" fill="#0b5cad">HR@10</text>
+<line x1="530.0" y1="360.0" x2="980.0" y2="360.0" stroke="#e3e8ee" stroke-width="1"/>
+<text x="524.0" y="364.0" text-anchor="end" font-size="10" fill="#666">0.000</text>
+<line x1="530.0" y1="281.5" x2="980.0" y2="281.5" stroke="#e3e8ee" stroke-width="1"/>
+<text x="524.0" y="285.5" text-anchor="end" font-size="10" fill="#666">0.013</text>
+<line x1="530.0" y1="203.0" x2="980.0" y2="203.0" stroke="#e3e8ee" stroke-width="1"/>
+<text x="524.0" y="207.0" text-anchor="end" font-size="10" fill="#666">0.026</text>
+<line x1="530.0" y1="124.5" x2="980.0" y2="124.5" stroke="#e3e8ee" stroke-width="1"/>
+<text x="524.0" y="128.5" text-anchor="end" font-size="10" fill="#666">0.039</text>
+<line x1="530.0" y1="46.0" x2="980.0" y2="46.0" stroke="#e3e8ee" stroke-width="1"/>
+<text x="524.0" y="50.0" text-anchor="end" font-size="10" fill="#666">0.052</text>
+<rect x="541.2" y="189.6" width="50.5" height="170.4" fill="#0b5cad"/>
+<text x="566.5" y="186.6" text-anchor="middle" font-size="8.5" fill="#333">0.028</text>
+<text x="567.5" y="376" text-anchor="middle" font-size="10.5" fill="#333">Popularity</text>
+<rect x="616.2" y="143.4" width="50.5" height="216.6" fill="#0b5cad"/>
+<text x="641.5" y="140.4" text-anchor="middle" font-size="8.5" fill="#333">0.036</text>
+<text x="642.5" y="376" text-anchor="middle" font-size="10.5" fill="#333">ItemKNN</text>
+<rect x="691.2" y="102.1" width="50.5" height="257.9" fill="#0b5cad"/>
+<text x="716.5" y="99.1" text-anchor="middle" font-size="8.5" fill="#333">0.043</text>
+<text x="717.5" y="376" text-anchor="middle" font-size="10.5" fill="#333">UserKNN</text>
+<rect x="766.2" y="116.1" width="50.5" height="243.9" fill="#0b5cad"/>
+<text x="791.5" y="113.1" text-anchor="middle" font-size="8.5" fill="#333">0.040</text>
+<text x="792.5" y="376" text-anchor="middle" font-size="10.5" fill="#333">SVD</text>
+<rect x="841.2" y="112.2" width="50.5" height="247.8" fill="#0b5cad"/>
+<text x="866.5" y="109.2" text-anchor="middle" font-size="8.5" fill="#333">0.041</text>
+<text x="867.5" y="376" text-anchor="middle" font-size="10.5" fill="#333">Hybrid</text>
+<rect x="916.2" y="98.3" width="50.5" height="261.7" fill="#0b5cad"/>
+<text x="941.5" y="95.3" text-anchor="middle" font-size="8.5" fill="#333">0.043</text>
+<text x="942.5" y="376" text-anchor="middle" font-size="10.5" fill="#333">ALS</text>
+<text x="755.0" y="32" text-anchor="middle" font-size="13" font-weight="600" fill="#0b5cad">NDCG@10</text>
+<rect x="56" y="402" width="12" height="12" fill="#0b5cad"/>
+<text x="73" y="412" font-size="11" fill="#333">ML-100K</text>
+</svg>

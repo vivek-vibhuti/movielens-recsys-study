@@ -1,0 +1,175 @@
+{
+  "dataset": "ml100k",
+  "model": "BERT4Rec",
+  "search_epochs": 12,
+  "search_patience": 4,
+  "final_epochs": 25,
+  "final_patience": 6,
+  "seed": 2026,
+  "max_len": 50,
+  "trials": [
+    {
+      "config": {
+        "learning_rate": 0.001,
+        "hidden_dropout_prob": 0.5,
+        "attn_dropout_prob": 0.5
+      },
+      "valid_score": 0.0365,
+      "valid_result": {
+        "recall@10": 0.116,
+        "ndcg@10": 0.0547,
+        "hit@10": 0.116,
+        "mrr@10": 0.0365,
+        "itemcoverage@10": 0.2403,
+        "averagepopularity@10": 156.8543,
+        "tailpercentage@10": 0.0004
+      },
+      "train_seconds": 1439.5,
+      "curve": [
+        [
+          0,
+          0.0198
+        ],
+        [
+          1,
+          0.0246
+        ],
+        [
+          2,
+          0.0266
+        ],
+        [
+          3,
+          0.0274
+        ],
+        [
+          4,
+          0.0314
+        ],
+        [
+          5,
+          0.0302
+        ],
+        [
+          6,
+          0.0361
+        ],
+        [
+          7,
+          0.0333
+        ],
+        [
+          8,
+          0.0365
+        ],
+        [
+          9,
+          0.0316
+        ],
+        [
+          10,
+          0.0328
+        ],
+        [
+          11,
+          0.0323
+        ]
+      ]
+    },
+    {
+      "config": {
+        "learning_rate": 0.0005,
+        "hidden_dropout_prob": 0.3,
+        "attn_dropout_prob": 0.3
+      },
+      "valid_score": 0.0374,
+      "valid_result": {
+        "recall@10": 0.1309,
+        "ndcg@10": 0.0587,
+        "hit@10": 0.1309,
+        "mrr@10": 0.0374,
+        "itemcoverage@10": 0.212,
+        "averagepopularity@10": 173.948,
+        "tailpercentage@10": 0.0002
+      },
+      "train_seconds": 1146.0,
+      "curve": [
+        [
+          0,
+          0.0233
+        ],
+        [
+          1,
+          0.0227
+        ],
+        [
+          2,
+          0.0272
+        ],
+        [
+          3,
+          0.0269
+        ],
+        [
+          4,
+          0.0321
+        ],
+        [
+          5,
+          0.0312
+        ],
+        [
+          6,
+          0.0346
+        ],
+        [
+          7,
+          0.0351
+        ],
+        [
+          8,
+          0.0374
+        ],
+        [
+          9,
+          0.037
+        ],
+        [
+          10,
+          0.0334
+        ],
+        [
+          11,
+          0.0336
+        ]
+      ]
+    }
+  ],
+  "selected_config": {
+    "learning_rate": 0.0005,
+    "hidden_dropout_prob": 0.3,
+    "attn_dropout_prob": 0.3
+  },
+  "selected_valid_score": 0.0421,
+  "selected_valid_result": {
+    "recall@10": 0.1319,
+    "ndcg@10": 0.0627,
+    "hit@10": 0.1319,
+    "mrr@10": 0.0421,
+    "itemcoverage@10": 0.317,
+    "averagepopularity@10": 154.2035,
+    "tailpercentage@10": 0.001
+  },
+  "test_result": {
+    "recall@10": 0.1125,
+    "ndcg@10": 0.0546,
+    "hit@10": 0.1125,
+    "mrr@10": 0.0373,
+    "itemcoverage@10": 0.3191,
+    "averagepopularity@10": 150.9449,
+    "tailpercentage@10": 0.0005
+  },
+  "final_train_seconds": 2075.5,
+  "final_epochs_run": 25,
+  "final_best_epoch": 22
+}
