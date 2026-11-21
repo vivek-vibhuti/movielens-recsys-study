@@ -4,6 +4,10 @@ Generated 2026-11-21. This folder contains a clean, submission-ready copy of
 all deliverables. The main manuscript is `report/recsys_deep_eval_report.md`
 (HTML: `report/recsys_deep_eval_report.html`).
 
+**Private GitHub repository:** https://github.com/vivek-vibhuti/movielens-recsys-study
+(commit `067211c`; keep private until acceptance, then share an anonymised fork
+as the reproducibility artifact).
+
 ## Contents
 
 ### `report/` — manuscript
@@ -56,8 +60,17 @@ All scripts used to produce the results. Run `md2html.py` to rebuild HTML;
 CDR/expo: significant coverage gains (up to +0.1356, p<0.001) at no significant
 accuracy loss. See Table 7 and `debias_pareto.svg`.
 
-## Status
-ML-100K study and template alignment: **complete**.
-Full 4-point grids, 3-seed runs, significance tests: **complete**.
-ICDM 2027 preparation: in progress (see ICDM2027_submission.md).
-Remaining: stronger debiasing baselines, IEEE camera-ready formatting (May 2027).
+## Status (updated 2026-11-21)
+- [x] ML-100K study and template alignment: **complete**
+- [x] Full 4-point grids, 3-seed runs, significance tests: **complete**
+- [x] Pushed to private GitHub repo `movielens-recsys-study` (commit `067211c`)
+- [~] ICDM 2027 preparation: in progress (see ICDM2027_submission.md)
+- [ ] Remaining: stronger debiasing baselines (learned re-ranker, popularity-estimator
+      sensitivity, head/tail user fairness), then IEEE 10-page formatting in May 2027
+
+## Honest novelty / readiness note
+The manuscript is **submission-shaped but not yet camera-ready**: the protocol is
+rigorous and multi-seed, but the debiasing method (CDR) is a post-hoc
+inverse-propensity re-ranker in the lineage of Steck (2018) and Yang et al.
+(2018). The contribution is the *reproducible comparison and do-no-harm framing*,
+not a fundamentally new algorithm. Frame it accordingly in the paper.
