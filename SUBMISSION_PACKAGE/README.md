@@ -30,6 +30,10 @@ as the reproducibility artifact).
 - `debias_ml100k_*.json` — CDR / addpen / expo sweeps + bootstrap.
 - `rating_results.json`, `recsys_results_r4*.txt` — raw baseline outputs.
 
+### `presentation/`
+- `Project_Presentation.pptx` — **15-slide PowerPoint** explaining the project
+  from motivation to advanced results (rebuild with `code/make_ppt.py`).
+
 ### `figures/`
 - `workflow.svg` — experimental workflow diagram (for §3).
 - `recsys_combined.svg` — accuracy + beyond-accuracy comparison chart.
