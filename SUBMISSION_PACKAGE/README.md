@@ -33,6 +33,9 @@ as the reproducibility artifact).
 ### `presentation/`
 - `Project_Presentation.pptx` — **15-slide PowerPoint** explaining the project
   from motivation to advanced results (rebuild with `code/make_ppt.py`).
+- `Project_Explanation_15_Pages.pdf` / `.docx` — **15-page plain-language
+  document** covering the whole project in detail, one topic per page
+  (rebuild with `code/make_15page_doc.py`).
 
 ### `figures/`
 - `workflow.svg` — experimental workflow diagram (for §3).
