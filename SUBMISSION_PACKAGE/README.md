@@ -36,6 +36,9 @@ as the reproducibility artifact).
 - `Project_Explanation_15_Pages.pdf` / `.docx` — **15-page plain-language
   document** covering the whole project in detail, one topic per page
   (rebuild with `code/make_15page_doc.py`).
+- `Project_Title_and_Abstract.pdf` — **2-page PDF** with the project title,
+  an easy-language abstract, 3 alternative titles and key numbers in one minute
+  (rebuild with `code/make_title_abstract_pdf.py`).
 
 ### `figures/`
 - `workflow.svg` — experimental workflow diagram (for §3).
