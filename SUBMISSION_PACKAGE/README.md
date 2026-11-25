@@ -39,6 +39,10 @@ as the reproducibility artifact).
 - `Project_Title_and_Abstract.pdf` — **2-page PDF** with the project title,
   an easy-language abstract, 3 alternative titles and key numbers in one minute
   (rebuild with `code/make_title_abstract_pdf.py`).
+- `Comparative_Analysis_Movie_Recommendation_Complete_Report.pdf` — **complete
+  descriptive PDF** with the full project title, a "what I have done so far"
+  section, and **all 11 result tables + 4 figures** (rebuild with
+  `code/make_complete_report_pdf.py`). This is the document to show the guide.
 
 ### `figures/`
 - `workflow.svg` — experimental workflow diagram (for §3).
