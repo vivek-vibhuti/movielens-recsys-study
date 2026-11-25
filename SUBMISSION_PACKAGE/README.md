@@ -43,6 +43,11 @@ as the reproducibility artifact).
   descriptive PDF** with the full project title, a "what I have done so far"
   section, and **all 11 result tables + 4 figures** (rebuild with
   `code/make_complete_report_pdf.py`). This is the document to show the guide.
+- `Project_Report_Maam_Format.pdf` — **12-page report in ma'am's requested
+  format**: system architecture diagram, explicit objectives, literature review
+  + research-gap table, working Streamlit UI, cold-start discussion, diversity
+  (ILD), genre analysis, computational efficiency, final comparison and all
+  11 tables (rebuild with `code/make_maam_format_report.py`).
 
 ### `figures/`
 - `workflow.svg` — experimental workflow diagram (for §3).
