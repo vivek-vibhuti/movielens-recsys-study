@@ -48,6 +48,11 @@ as the reproducibility artifact).
   + research-gap table, working Streamlit UI, cold-start discussion, diversity
   (ILD), genre analysis, computational efficiency, final comparison and all
   11 tables (rebuild with `code/make_maam_format_report.py`).
+- `Project_Slides_15_Format.pptx` — **15-slide PPT following the exact template
+  'How to prepare slides.pptx'**: title, contents (12 fixed topics), background,
+  critical findings, research gap, motivation, issues, objectives, methodology,
+  roadmap, 3 multi-slide "works completed", references, publication &
+  acknowledgement (rebuild with `code/make_format_ppt.py`).
 
 ### `figures/`
 - `workflow.svg` — experimental workflow diagram (for §3).

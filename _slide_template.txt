@@ -1,0 +1,28 @@
+slides: 3 size: 12192000 x 6858000
+
+=== SLIDE 1 ===
+[PLACEHOLDER (14)] Area of research/Tentative title
+[PLACEHOLDER (14)] Student Name 
+Reg. Number
+[TEXT_BOX (17)] Guides Name 
+Co-guide Name
+[PLACEHOLDER (14)] 1
+
+=== SLIDE 2 ===
+[PLACEHOLDER (14)] Contents
+[PLACEHOLDER (14)] Background on area research (Stress on basics/definition)
+Critical findings from the review
+Problem Definition/Area of focus/Research Gap
+Motivation/ Importance/Significance of addressing the problem/Need of study
+Issues and challenges / problems to be solved/ problems need to focus
+Objective of the work/ Aim of study/Area the scholar will be contributing his or her research work (specific) 
+Methodology /Approach
+Tentative Roadmap/ Tentative Work Plan (year wise planning)/ Content with time frame
+ Works completed (multi-sildes, where the student try to explain the work accomplished till date)
+Reference 
+Publication  
+Acknowledgement
+[PLACEHOLDER (14)] 2
+
+=== SLIDE 3 ===
+[PLACEHOLDER (14)] 3
