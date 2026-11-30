@@ -1,0 +1,425 @@
+% ============================================================
+% IEEE two-column conference paper (IEEEtran)
+% Project: Comparative Analysis of Machine Learning Techniques
+%          for Personalized Movie Recommendation
+%
+% HOW TO USE:
+%  1. Upload this folder (ieee_paper.tex + figures/) to Overleaf.
+%  2. Compile with pdfLaTeX (or XeLaTeX). IEEEtran is preinstalled on Overleaf.
+%  3. Replace every "TODO (in your own words)" with your own writing.
+%  4. Tables and figures are already filled with REAL experimental numbers.
+%  5. Keep anonymous for double-blind review; fill author details camera-ready.
+% ============================================================
+
+\documentclass[conference,twocolumn,10pt]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+
+\title{Comparative Analysis of Machine Learning Techniques for
+       Personalized Movie Recommendation}
+
+% ---- DOUBLE BLIND: keep anonymous during submission ----
+\author{\textbf{Anonymous Author(s)} \\
+        % TODO (camera-ready only): replace with
+        % \IEEEauthorblockN{Your Name}\IEEEauthorblockA{Your Department, College, University, email}
+       }
+
+\begin{document}
+\maketitle
+
+% ============================================================
+% ABSTRACT — TODO: rewrite in your own words (~150-200 words).
+% Include: problem, what you did, headline results, contribution.
+% ============================================================
+\begin{abstract}
+Online movie catalogues are too large for users to explore manually, so
+recommender systems are needed to rank films a user is likely to enjoy. This
+paper compares classical and deep recommendation algorithms under one frozen
+temporal evaluation protocol on the MovieLens datasets. Five required
+algorithms (Popularity, User-KNN, Item-KNN, SVD and Hybrid), implicit ALS,
+and three deep models (SASRec, BERT4Rec and LightGCN) are evaluated.
+Hyperparameters are selected on validation only and the test split is
+evaluated once. Three random seeds and paired bootstrap tests are used to
+check whether differences are real. SASRec is the most accurate model and also
+achieves high catalogue coverage, while LightGCN is accurate but concentrates
+on popular items. A post-hoc inverse-propensity re-ranker with a do-no-harm
+strength rule significantly improves coverage without a significant loss in
+accuracy. All code, patches and results are publicly archived for
+reproducibility.
+\end{abstract}
+
+\begin{IEEEkeywords}
+recommender systems, collaborative filtering, deep learning, temporal
+evaluation, popularity bias, debiasing, reproducibility
+\end{IEEEkeywords}
+
+% ============================================================
+% 1. INTRODUCTION — TODO: write in your own words.
+% Suggested flow: growth of platforms -> information overload -> role of ML,
+% then list contributions as a bullet-like paragraph, then roadmap.
+% ============================================================
+\section{Introduction}
+Online platforms offer far more items than any user can inspect. MovieLens-1M
+alone contains about one million ratings over 3,700 films. Recommendation
+systems address this overload by learning preferences from past behaviour and
+ranking unseen items. Machine learning provides the models, from neighbourhood
+methods to deep sequential and graph neural networks.
+
+\emph{TODO (in your own words): add 2--3 sentences on why accuracy alone is
+insufficient and why popularity bias matters. Then state the contributions:}
+\begin{itemize}
+    \item one frozen temporal protocol shared by all nine models;
+    \item classical, sequential and graph approaches compared together;
+    \item accuracy and beyond-accuracy metrics, three seeds, bootstrap tests;
+    \item a post-hoc debiasing re-ranker with validation-only strength selection.
+\end{itemize}
+
+% ============================================================
+% 2. RELATED WORK — TODO: write in your own words around the table/citations.
+% ============================================================
+\section{Related Work}
+Explicit and implicit collaborative filtering were formalised by
+Hu \emph{et al.}~\cite{hu2008} and Cremonesi \emph{et al.}~\cite{cremonesi2010}.
+Sequential recommendation with self-attention was introduced by
+Kang and McAuley~\cite{kang2018} and Sun \emph{et al.}~\cite{sun2019}.
+Graph-based collaborative filtering was simplified by He \emph{et
+al.}~\cite{he2020}. RecBole~\cite{zhao2021,xu2023} standardises evaluation.
+
+\emph{TODO (in your own words): summarise debiasing and calibration literature
+using \cite{steck2018,yang2018,abdollahpouri2020,schnabel2016}, then state the
+research gap: prior work focuses on accuracy, uses different splits, reports
+single seeds, and rarely tests significance or beyond-accuracy bias.}
+
+\begin{table}[t]
+\centering
+\caption{Critical findings from the literature.}
+\label{tab:lit}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllll}
+\toprule
+Author/Year & Method & Dataset & Finding & Limitation \\
+\midrule
+Hu 2008 & ALS & implicit & confidence weighting helps & accuracy only \\
+Cremonesi 2010 & PureSVD & MovieLens & simple SVD is strong & no temporal split \\
+Kang 2018 & SASRec & MovieLens/Amazon & self-attention wins & accuracy only \\
+Sun 2019 & BERT4Rec & 4 datasets & bidirectional helps & no bias analysis \\
+He 2020 & LightGCN & MovieLens/Amazon & simpler GCN improves CF & popularity unstudied \\
+Steck 2018 & Calibration & industry logs & post-processing works & genre calibration \\
+Yang 2018 & IPS & implicit data & propensity debiases eval & evaluation only \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ============================================================
+% 3. METHODOLOGY — TODO: write in your own words.
+% ============================================================
+\section{Methodology}
+\subsection{Frozen Protocol}
+For each user, interactions are sorted by timestamp. The most recent item is
+test, the second-most-recent is validation, and all earlier items are
+training. Ties are broken by item id. Evaluation is full-sort with seen items
+masked and $k=10$. Hyperparameters and the debiasing strength are selected on
+validation only; test is evaluated once.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/methodology.png}
+\caption{Methodology flowchart: preprocessing, split, validation-only grid,
+test-once evaluation and debiasing.}
+\label{fig:method}
+\end{figure}
+
+\subsection{Models and Metrics}
+We implement Popularity, User-KNN, Item-KNN, PureSVD, Hybrid, ALS, SASRec,
+BERT4Rec and LightGCN. Accuracy is measured with HR@10, NDCG@10, MRR@10 and
+Precision@10. Beyond accuracy we use catalogue coverage, average popularity
+and tail percentage. A secondary track with all ratings 1--5 reports MAE and
+RMSE.
+
+\subsection{Calibrated Debiasing Re-ranking (CDR)}
+For item $i$ with training popularity $p_i$ and uniform reference
+$p_{\mathrm{ref}}=1/|I|$, CDR re-ranks full-sort scores as
+\begin{equation}
+    s'_{ui} = s_{ui}\left(\frac{p_{\mathrm{ref}}}{p_i}\right)^{\lambda}.
+\end{equation}
+$\lambda=0$ recovers the base model. We choose the largest $\lambda$ whose
+NDCG@10 loss on \emph{validation} is at most 1\%, then evaluate that $\lambda$
+on test once. Ablations are additive ($s-\lambda\log p$) and exposure-style
+($s/p^{\lambda}$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/architecture.png}
+\caption{System architecture from raw MovieLens data to final debiased
+recommendations.}
+\label{fig:arch}
+\end{figure}
+
+% ============================================================
+% 4. EXPERIMENTS — TODO: write setup in your own words.
+% ============================================================
+\section{Experimental Setup}
+\emph{TODO (in your own words): describe datasets (Table~\ref{tab:data}),
+hardware (i5-13500HX + RTX 4050), four-point validation grids, seeds
+2026/2027/2028, 10,000-resample bootstrap and the RecBole patches.}
+
+\begin{table}[t]
+\centering
+\caption{MovieLens datasets and preprocessing.}
+\label{tab:data}
+\begin{tabular}{lrrrr}
+\toprule
+Dataset & Raw ratings & Ratings $\geq 4$ & Users & Items \\
+\midrule
+ML-100K & 100,000 & 55,375 & 942 & 1,447 \\
+ML-1M   & 1,000,209 & 575,281 & 6,038 & 3,700 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+% 5. RESULTS — tables already contain real numbers.
+% TODO: write the surrounding interpretation in your own words.
+% ============================================================
+\section{Results}
+
+\subsection{Accuracy}
+\begin{table}[t]
+\centering
+\caption{Accuracy on ML-100K. Deep models are three-seed means.}
+\label{tab:acc}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Model & HR@10 & NDCG@10 & Prec@10 & MRR@10 \\
+\midrule
+SASRec    & 0.1316 & 0.0579 & 0.0132 & 0.0358 \\
+BERT4Rec  & 0.1139 & 0.0557 & 0.0114 & 0.0382 \\
+LightGCN  & 0.1001 & 0.0491 & 0.0100 & 0.0339 \\
+ALS       & 0.0888 & 0.0438 & 0.0089 & 0.0305 \\
+User-KNN  & 0.0945 & 0.0427 & 0.0094 & 0.0272 \\
+Hybrid    & 0.0892 & 0.0410 & 0.0089 & 0.0265 \\
+SVD       & 0.0892 & 0.0404 & 0.0089 & 0.0257 \\
+Item-KNN  & 0.0743 & 0.0359 & 0.0074 & 0.0243 \\
+Popularity& 0.0584 & 0.0282 & 0.0058 & 0.0192 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/acc.png}
+\caption{Accuracy comparison on ML-100K.}
+\label{fig:acc}
+\end{figure}
+
+\emph{TODO (in your own words): SASRec is best; note that tuned BERT4Rec is
+slightly below its default checkpoint and that this is reported honestly.}
+
+\subsection{Beyond Accuracy}
+\begin{table}[t]
+\centering
+\caption{Beyond-accuracy metrics on ML-100K.}
+\label{tab:bey}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Model & Coverage@10 & AvgPop@10 & Tail\%@10 & Train time \\
+\midrule
+SASRec    & 0.4814 & 135.64 & 0.0046 & 559 s \\
+BERT4Rec  & 0.3833 & 151.00 & 0.0043 & 556 s \\
+ALS       & 0.4112 & 147.28 & 0.0000 & 2.81 s \\
+LightGCN  & 0.0767 & 291.65 & 0.0010 & 97 s \\
+SVD       & 0.2764 & 174.40 & 0.0000 & 0.15 s \\
+Hybrid    & 0.2232 & 188.24 & 0.0000 & 0.31 s \\
+User-KNN  & 0.2122 & 211.54 & 0.0000 & 0.16 s \\
+Item-KNN  & 0.0968 & 262.72 & 0.0000 & 0.25 s \\
+Popularity& 0.0442 & 311.99 & 0.0000 & 0.00 s \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/bey.png}
+\caption{Catalogue coverage versus average popularity.}
+\label{fig:bey}
+\end{figure}
+
+\emph{TODO (in your own words): accuracy and bias are different axes;
+LightGCN is accurate but highly biased.}
+
+\subsection{Debiasing and Significance}
+\begin{table}[t]
+\centering
+\caption{CDR results on ML-100K with $\lambda$ selected on validation.}
+\label{tab:cdr}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrr}
+\toprule
+Model / operator & $\lambda$ & $\Delta$Coverage & $p$ & $\Delta$NDCG \\
+\midrule
+SASRec / expo       & 0.05 & +0.0472 & $<0.001$ & $-0.0011$ \\
+LightGCN / cdr     & 0.30 & +0.0270 & $<0.001$ & $+0.0005$ \\
+BERT4Rec / cdr     & 0.00 &  0.0000 & 1.000    &  0.0000  \\
+BERT4Rec / addpen  & 0.02 & +0.0072 & $<0.001$ & $+0.0005$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/pareto.png}
+\caption{Accuracy versus popularity-bias frontier.}
+\label{fig:pareto}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Paired bootstrap between deep models (10,000 resamples).}
+\label{tab:sig}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Comparison & $\Delta$NDCG & $p$ & $\Delta$HR & $p$ \\
+\midrule
+SASRec vs BERT4Rec  & +0.0022 & 0.594  & +0.0177 & 0.032  \\
+SASRec vs LightGCN  & +0.0088 & 0.169  & +0.0315 & 0.0066 \\
+BERT4Rec vs LightGCN& +0.0066 & 0.302  & +0.0138 & 0.226  \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\emph{TODO (in your own words): coverage gains are significant, NDCG losses
+are not; seed variance is comparable to tuning effects.}
+
+\subsection{Rating Prediction and Further Analysis}
+\begin{table}[t]
+\centering
+\caption{MAE/RMSE for the five required algorithms (all ratings 1--5).}
+\label{tab:mae}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrr}
+\toprule
+Algorithm & MAE & RMSE \\
+\midrule
+Popularity & 1.0311 & 1.2300 \\
+User-KNN   & 0.9094 & 1.1496 \\
+Item-KNN   & 0.8976 & 1.1247 \\
+SVD        & 0.8194 & 1.0387 \\
+Hybrid     & 0.8392 & 1.0521 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Intra-list diversity (ILD) and genre information.}
+\label{tab:ild}
+\begin{tabular}{lrr}
+\toprule
+Model & ILD & Top genre \\
+\midrule
+Popularity & 0.6816 & Drama \\
+SVD        & 0.7089 & Drama \\
+SASRec     & 0.6338 & Drama \\
+BERT4Rec   & 0.6651 & Drama \\
+LightGCN   & 0.7098 & Drama \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+% 6. DISCUSSION — TODO: write in your own words.
+% ============================================================
+\section{Discussion}
+\emph{TODO (in your own words): answer the following in 2--3 paragraphs:}
+\begin{itemize}
+    \item why sequential attention models beat classical baselines;
+    \item why LightGCN is biased despite good accuracy;
+    \item when debiasing helps and when the do-no-harm rule selects $\lambda=0$;
+    \item cold-start users and movies as limitations;
+    \item computational cost versus accuracy gain (Table~\ref{tab:bey}).
+\end{itemize}
+
+% ============================================================
+% 7. CONCLUSION — TODO: write in your own words.
+% ============================================================
+\section{Conclusion}
+\emph{TODO (in your own words): restate the best model, the debiasing finding,
+the importance of seed variance, and future work (learned re-rankers,
+user-group fairness, larger datasets, full ML-1M runs).}
+
+% ============================================================
+% REFERENCES — verified IEEE-style entries.
+% ============================================================
+\begin{thebibliography}{99}
+
+\bibitem{hu2008}
+Y.~Hu, Y.~Koren, and C.~Volinsky,
+``Collaborative filtering for implicit feedback datasets,''
+in \emph{Proc. IEEE ICDM}, 2008, pp.~263--272.
+
+\bibitem{cremonesi2010}
+P.~Cremonesi, Y.~Koren, and R.~Turrin,
+``Performance of recommender algorithms on top-N recommendation tasks,''
+in \emph{Proc. ACM RecSys}, 2010, pp.~39--46.
+
+\bibitem{kang2018}
+W.-C.~Kang and J.~McAuley,
+``Self-attentive sequential recommendation,''
+in \emph{Proc. IEEE ICDM}, 2018, pp.~197--206.
+
+\bibitem{sun2019}
+F.~Sun \emph{et al.},
+``BERT4Rec: Sequential recommendation with bidirectional encoder
+representations from Transformer,''
+in \emph{Proc. ACM CIKM}, 2019, pp.~1441--1450.
+
+\bibitem{he2020}
+X.~He \emph{et al.},
+``LightGCN: Simplifying and powering graph convolution network for
+recommendation,''
+in \emph{Proc. ACM SIGIR}, 2020, pp.~639--648.
+
+\bibitem{zhao2021}
+W.~X.~Zhao \emph{et al.},
+``RecBole: Towards a unified, comprehensive and efficient framework for
+recommendation algorithms,''
+in \emph{Proc. ACM CIKM}, 2021, pp.~4653--4664.
+
+\bibitem{xu2023}
+L.~Xu \emph{et al.},
+``Towards a more user-friendly and easy-to-use benchmark library for
+recommender systems (RecBole 1.2.1),''
+in \emph{Proc. ACM SIGIR}, 2023, pp.~2837--2847.
+
+\bibitem{steck2018}
+H.~Steck,
+``Calibrated recommendations,''
+in \emph{Proc. ACM RecSys}, 2018, pp.~154--162.
+
+\bibitem{yang2018}
+L.~Yang \emph{et al.},
+``Unbiased offline recommender evaluation for missing-not-at-random implicit
+feedback,''
+in \emph{Proc. ACM RecSys}, 2018, pp.~279--287.
+
+\bibitem{abdollahpouri2020}
+H.~Abdollahpouri, M.~Mansoury, R.~Burke, and B.~Mobasher,
+``The connection between popularity bias, calibration, and fairness in
+recommendation,''
+in \emph{Proc. ACM RecSys}, 2020, pp.~726--731.
+
+\bibitem{schnabel2016}
+T.~Schnabel \emph{et al.},
+``Recommendations as treatments: Debiasing learning and evaluation,''
+in \emph{Proc. ICML}, 2016.
+
+\end{thebibliography}
+
+\end{document}

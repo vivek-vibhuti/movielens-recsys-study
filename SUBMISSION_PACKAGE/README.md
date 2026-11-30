@@ -54,6 +54,14 @@ as the reproducibility artifact).
   roadmap, 3 multi-slide "works completed", references, publication &
   acknowledgement (rebuild with `code/make_format_ppt.py`).
 
+### `ieee/`
+- `ieee_paper.tex` — **two-column IEEEtran paper skeleton** with the exact
+  project title, abstract prompt, all sections, all real tables and figures,
+  and 11 verified IEEE references. Contains `TODO (in your own words)` prompts.
+- `AUTHORING_GUIDE.md` — section-by-section guide to writing the paper in your
+  own words and compiling on Overleaf.
+- `figures/` — the 7 PNG figures used by the paper.
+
 ### `figures/`
 - `workflow.svg` — experimental workflow diagram (for §3).
 - `recsys_combined.svg` — accuracy + beyond-accuracy comparison chart.
