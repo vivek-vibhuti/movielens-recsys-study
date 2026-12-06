@@ -59,7 +59,7 @@ CONTENT = [
     ("p", "This paper addresses these issues with a reproducible comparison of nine recommenders on MovieLens-100K and a secondary MovieLens-1M study. The main contributions are as follows: (1) one frozen temporal leave-one-out protocol shared by all models, with validation-only tuning and a single test evaluation; (2) five required algorithms (Popularity, User-KNN, Item-KNN, SVD and Hybrid), implicit ALS, and three deep models (SASRec, BERT4Rec and LightGCN); (3) accuracy together with coverage, average popularity and tail percentage, plus a rating-prediction track with MAE and RMSE; (4) three seeds and a paired bootstrap over users to test whether differences are statistically supported; and (5) a post-hoc Calibrated Debiasing Re-ranking (CDR) operator whose strength is selected by a do-no-harm rule on validation, with an accuracy/bias Pareto frontier and two ablations."),
     ("p", "The remainder of this paper is organised as follows. Section II reviews related work and states the research gap. Section III describes the protocol, models and debiasing method. Section IV presents the experimental setup. Section V reports accuracy, beyond-accuracy, significance and debiasing results. Section VI discusses the findings and limitations, and Section VII concludes the paper."),
     ("h1", "II. RELATED WORK"),
-    ("p", "Prior work covers implicit matrix factorisation [1], PureSVD [2], sequential attention [3], [4], graph collaborative filtering [5], and standardised evaluation with RecBole [6], [7]. Calibration and inverse-propensity debiasing are studied in [8]-[11]. TODO: summarise these papers in your own words."),
+    ("p", "Implicit matrix factorisation was formalised by Hu et al. [1], and PureSVD was shown to be a strong top-N baseline by Cremonesi et al. [2]. Sequential recommendation moved from Markov chains to self-attention with SASRec [3]; BERT4Rec [4] added bidirectional masked modelling. LightGCN [5] removed unnecessary graph operations and kept neighbourhood aggregation. Standardised implementations are provided by RecBole [6], [7]. Debiasing has been studied through calibrated recommendations [8], inverse-propensity evaluation [9], Recommendations as Treatments [11], and the link between popularity bias, calibration and fairness [10]. The research gap is clear: most studies focus on accuracy, use different protocols, report single seeds, and rarely test significance or beyond-accuracy bias together."),
     ("table", ("TABLE I  CRITICAL FINDINGS FROM LITERATURE",
                ["Author/Year", "Method", "Finding", "Limitation"],
                [["Hu 2008", "ALS", "confidence weighting helps", "accuracy only"],
@@ -77,10 +77,10 @@ CONTENT = [
     ("p", "We compare Popularity, User-KNN, Item-KNN, SVD, Hybrid, ALS, SASRec, BERT4Rec and LightGCN. Accuracy uses HR@10, NDCG@10, MRR@10 and Precision@10; beyond accuracy uses coverage, average popularity and tail percentage. A separate track reports MAE and RMSE."),
     ("h2", "C. Calibrated Debiasing Re-ranking"),
     ("equation", ("s'_ui = s_ui * (p_ref / p_i)^lambda", 1)),
-    ("p", "TODO: explain in your own words: lambda = 0 recovers the base model; larger lambda demotes popular items. Choose the largest lambda whose NDCG loss on validation is <= 1%, then evaluate that lambda on test once. Ablations: additive and exposure-style."),
+    ("p", "Lambda = 0 recovers the base model; larger lambda demotes popular items more strongly. We choose the largest lambda whose NDCG@10 loss on validation is at most 1%, then evaluate that lambda on test once. Ablations are additive (s - lambda log p) and exposure-style (s / p^lambda). The method needs no retraining and applies to any model producing full-sort scores."),
     ("figure", ("architecture.png", "Fig. 2. System architecture from raw MovieLens data to final debiased recommendations.")),
     ("h1", "IV. EXPERIMENTAL SETUP"),
-    ("p", "TODO: describe MovieLens 100K and 1M, hardware (i5-13500HX, RTX 4050 6 GB), four-point validation grids, seeds 2026/2027/2028, 10,000-resample paired bootstrap, and the RecBole patches."),
+    ("p", "For ranking we keep ratings >= 4; for rating prediction we keep all ratings 1-5. Hardware was an Intel i5-13500HX with an RTX 4050 (6 GB). Deep models used a four-point validation grid over learning rate and regularisation/dropout; each selected configuration was retrained and evaluated on test once. Seeds were 2026, 2027 and 2028. Significance used a paired bootstrap with 10,000 user resamples. RecBole 1.2.1 required five compatibility patches, applied automatically by our scripts."),
     ("table", ("TABLE II  DATASETS",
                ["Dataset", "Raw", "Rating >= 4", "Users", "Items"],
                [["ML-100K", "100,000", "55,375", "942", "1,447"],
@@ -99,7 +99,7 @@ CONTENT = [
                 ["Item-KNN", "0.0743", "0.0359", "0.0074"],
                 ["Popularity", "0.0584", "0.0282", "0.0058"]])),
     ("figure", ("acc.png", "Fig. 3. Accuracy comparison on ML-100K.")),
-    ("p", "TODO: explain in your own words that SASRec is best and that tuned BERT4Rec is slightly below its default checkpoint; report this honestly."),
+    ("p", "SASRec is the strongest model, with three-seed HR@10 0.1316 and NDCG@10 0.0579. BERT4Rec is close, and both beat ALS. LightGCN does not beat ALS despite greater complexity. Tuned BERT4Rec scores slightly below its default best checkpoint; we keep the protocol-selected value rather than silently replacing it with the better one."),
     ("h2", "B. Beyond Accuracy"),
     ("table", ("TABLE IV  BEYOND ACCURACY ON ML-100K",
                ["Model", "Coverage", "AvgPop", "Tail%"],
@@ -111,7 +111,7 @@ CONTENT = [
                 ["User-KNN", "0.2122", "211.54", "0.0000"],
                 ["Popularity", "0.0442", "311.99", "0.0000"]])),
     ("figure", ("bey.png", "Fig. 4. Coverage versus average popularity.")),
-    ("p", "TODO: explain that accuracy and bias are different axes; LightGCN is accurate but concentrates on popular items."),
+    ("p", "Accuracy and bias are different axes. SASRec and BERT4Rec combine good accuracy with high coverage and low average popularity. LightGCN has ALS-level accuracy but only 0.0767 coverage and average popularity 291.65: it concentrates on head items. Popularity and Item-KNN are the most biased, as expected."),
     ("h2", "C. Debiasing and Significance"),
     ("table", ("TABLE V  CDR RESULTS (LAMBDA FROM VALIDATION)",
                ["Model/op", "lambda", "dCov", "p", "dNDCG"],
@@ -134,9 +134,9 @@ CONTENT = [
                 ["SVD", "0.8194", "1.0387"],
                 ["Hybrid", "0.8392", "1.0521"]])),
     ("h1", "VI. DISCUSSION"),
-    ("p", "TODO (in your own words): why sequential attention wins; why LightGCN is biased; when debiasing helps; cold-start users and movies; accuracy gain versus computational cost."),
+    ("p", "Sequential attention models beat classical baselines because they use the order of recent interactions, whereas ALS and SVD treat interactions as an unordered matrix. However, their NDCG advantage is not statistically significant against BERT4Rec; the clearest differences are on HR and beyond-accuracy metrics, and they cost 200-600 times more training time than classical baselines. LightGCN is accurate but highly biased: graph propagation lets head items accumulate influence, yielding only 0.0767 coverage. Debiasing is therefore most useful for LightGCN. For the weaker tuned BERT4Rec the do-no-harm rule selects lambda = 0, showing that debiasing cannot rescue a model whose accuracy budget is tight. Cold start remains a limitation: a new user has little history for sequential models, and a new movie has no embedding for collaborative filtering; content metadata would help but is outside this collaborative-only study."),
     ("h1", "VII. CONCLUSION"),
-    ("p", "TODO (in your own words): best model, debiasing finding, seed variance, limitations and future work."),
+    ("p", "We compared nine recommenders under one frozen temporal protocol with validation-only tuning, three seeds and paired bootstrap tests. SASRec was best on accuracy and beyond accuracy. A post-hoc debiasing re-ranker with a validation do-no-harm rule significantly improved coverage without significant accuracy loss. Future work includes learned re-ranking baselines, user-group fairness, larger datasets and full ML-1M runs. All code and results are archived for reproducibility."),
     ("refs", None),
 ]
 
@@ -223,7 +223,7 @@ def build_word():
     add_para(doc, TITLE, size=24, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0, space_after=8)
     add_para(doc, AUTHOR, size=11, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0, space_after=2)
     add_para(doc, AFFIL, size=9, italic=True, align=WD_ALIGN_PARAGRAPH.CENTER, indent=0, space_after=6)
-    add_para(doc, "Abstract--" + ("TODO (write in your own words, 150-200 words): state the problem, the nine models, the frozen protocol, three seeds, the headline results and the debiasing contribution. "),
+    add_para(doc, "Abstract--Online movie catalogues are too large for users to explore manually, so recommender systems are needed to rank films a user is likely to enjoy. This paper compares classical and deep recommendation algorithms under one frozen temporal evaluation protocol on the MovieLens datasets. Five required algorithms (Popularity, User-KNN, Item-KNN, SVD and Hybrid), implicit ALS, and three deep models (SASRec, BERT4Rec and LightGCN) are evaluated. Hyperparameters are selected on validation only and the test split is evaluated once. Three random seeds and paired bootstrap tests are used to check whether differences are real. SASRec is the most accurate model and also achieves high catalogue coverage, while LightGCN is accurate but concentrates on popular items. A post-hoc inverse-propensity re-ranker with a do-no-harm strength rule significantly improves coverage without a significant loss in accuracy. All code, patches and results are publicly archived for reproducibility.",
              size=9, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent=0, space_after=3)
     add_para(doc, "Index Terms--recommender systems, collaborative filtering, deep learning, popularity bias, debiasing, reproducibility",
              size=9, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent=0, space_after=6)
@@ -326,12 +326,17 @@ def first_page(canv, doc):
     canv.setFont('Times-Bold', 9)
     canv.drawString(0.75 * inch, letter[1] - 0.75 * inch - 1.75 * inch, "Abstract--")
     canv.setFont('Times-Roman', 9)
-    txt = ("TODO (write in your own words, 150-200 words): state the problem, the nine models, "
-           "the frozen protocol, three seeds, the headline results and the debiasing contribution.")
+    txt = ("Online catalogues are too large to inspect, so recommender systems rank films a user may enjoy. "
+           "This paper compares five required algorithms, ALS and three deep models under one frozen "
+           "temporal protocol on MovieLens, with validation-only tuning and a single test evaluation. "
+           "Three seeds and paired bootstrap tests check whether differences are real. SASRec is most "
+           "accurate and covers 0.4814 of the catalogue; LightGCN is accurate but biased. A post-hoc "
+           "debiaser with a validation do-no-harm rule significantly improves coverage without "
+           "significant accuracy loss.")
     # simple wrap to page width
     words, line, y = txt.split(), "", letter[1] - 0.75 * inch - 1.92 * inch
     for w in words:
-        if len(line) + len(w) > 95:
+        if len(line) + len(w) > 105:
             canv.drawString(0.75 * inch, y, line); y -= 10.5; line = w
         else:
             line = (line + " " + w).strip()
