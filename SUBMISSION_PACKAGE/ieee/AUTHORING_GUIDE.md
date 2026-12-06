@@ -1,13 +1,16 @@
 # How to write the IEEE paper in your own words
 
 The file `ieee_paper.tex` is a complete two-column IEEEtran paper with:
-- the exact project title,
-- an abstract you can rewrite,
-- every section laid out,
+- the exact project title and anonymous author block,
+- a written abstract and **fully written prose in every section**,
 - **all numbers already filled in** in the tables,
-- 4 figures (accuracy, beyond-accuracy, Pareto, flowchart, architecture),
-- 11 verified IEEE-style references,
-- `TODO (in your own words)` prompts where you should write your own text.
+- 3 figures (methodology, accuracy, beyond-accuracy, Pareto is a 4th),
+- 6 tables plus 11 verified IEEE-style references,
+- only one `TODO` left: the camera-ready author details.
+
+The source was designed for **4 pages**. Verify on Overleaf; if it exceeds 4
+pages, move `tab:mae` and the Pareto figure to supplementary material rather
+than shrinking the font below IEEE limits.
 
 ## Compile
 1. Go to Overleaf, create a new project, upload `ieee_paper.tex` and the `figures/` folder.

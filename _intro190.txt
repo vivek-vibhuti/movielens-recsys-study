@@ -1,0 +1,7 @@
+Online movie catalogues are too large to inspect: MovieLens-1M has one million ratings across 3,700 films. This overload motivates recommender systems that learn preferences and rank unseen items. Machine learning supplies models, from neighbourhood methods and matrix factorisation [1], [2] to sequential attention [3], [4] and graph convolution [5]. They differ in using sequence order and graph structure.
+
+Comparing models is difficult because studies use different splits and cut-offs, so gaps may reflect setup, not quality. Accuracy also ignores popularity bias, while prior debiasing [8]-[11] rarely tests classical, sequential and graph models under one protocol with significance testing. Single-seed results weaken conclusions.
+
+We present a reproducible comparison of nine recommenders on MovieLens-100K, plus a 1M study. MovieLens-100K is the dataset; 1M is a check. Contributions: (1) one frozen temporal leave-one-out protocol, validation-only tuning, test once; (2) five required algorithms, ALS, SASRec, BERT4Rec, LightGCN; (3) accuracy plus coverage, popularity, tail, and a rating-prediction track with MAE/RMSE; (4) three seeds and paired bootstrap; (5) a post-hoc debiasing re-ranker with a validation do-no-harm rule, Pareto frontier and two ablations.
+
+Section II reviews literature, III methodology, IV setup, V results, VI discussion, VII conclusion.
