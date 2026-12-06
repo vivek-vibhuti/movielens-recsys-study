@@ -30,10 +30,33 @@ The file `ieee_paper.tex` is a complete two-column IEEEtran paper with:
 | Discussion | Why models differ, cold start, cost vs gain | all tables |
 | Conclusion | Best model, debiasing, limitations, future work | your own summary |
 
-## Page limit
-ICDM allows 10 pages. The file contains more tables than will comfortably fit.
-Keep the core tables (`tab:data`, `tab:acc`, `tab:bey`, `tab:cdr`, `tab:sig`)
-and move `tab:mae`, `tab:ild` and some figures to supplementary material if needed.
+## IEEE format: sizes and length
+
+Our file uses `\documentclass[conference,twocolumn,10pt]{IEEEtran}`.
+**Do not set font sizes manually** — IEEEtran applies them automatically:
+
+| Element | Size / format |
+|---|---|
+| Paper | US Letter, two columns (~3.5 in each), 12 pt gutter |
+| Body text | 10 pt Times, 12 pt line spacing (~56 lines per column) |
+| Title | 24 pt, centred, bold |
+| Author names / affiliation | 11 pt / 10 pt, centred |
+| Abstract and Index Terms | 9 pt, bold run-in heading |
+| Section headings | 10 pt small caps, Roman numbering (I, II, ...) |
+| Subsection headings | italic, lettered (A, B, ...) |
+| Figure and table captions | 8 pt (figures below, tables above) |
+| References | 8 pt, numbered `[1]`, `[2]`, ... |
+| Citations | square brackets, e.g. `\cite{he2020}` |
+
+**Length:** ICDM 2027 allows **10 pages including references**. Aim for about
+6--8 pages of content plus 1 page of references. The abstract should be
+**150--200 words** (our draft is about 170). Roughly 5,000--7,000 words total
+is typical for a 10-page IEEE conference paper.
+
+Our skeleton has 9 tables and 5 figures — too many for 10 pages. Keep the core
+tables (`tab:data`, `tab:acc`, `tab:bey`, `tab:cdr`, `tab:sig`) and move
+`tab:mae`, `tab:ild`, `tab:lit` and extra figures to supplementary material
+if needed.
 
 ## Honest framing
 Do **not** claim CDR is a completely new algorithm. It is a post-hoc
