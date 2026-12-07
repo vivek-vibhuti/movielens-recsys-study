@@ -30,8 +30,8 @@ PAGES = [
     dict(title="MovieLens Recommender Study",
          subtitle="The whole project explained in 15 simple pages — from zero to advanced",
          paras=[
-             "This document explains a complete recommender-systems study. It is written in plain language. Every number in it comes from a real experiment — nothing is guessed or estimated.",
-             "The project compares classical machine-learning algorithms with modern deep-learning models for predicting which movie a user will like next. It also studies a problem called popularity bias, where a system keeps recommending only famous movies and ignores the long tail.",
+             "This document explains a complete recommender-systems study in plain language. Every number comes from a real experiment — nothing is guessed or estimated.",
+             "It compares classical machine-learning algorithms with deep-learning models for predicting which movie a user will like next, and studies popularity bias: the tendency to recommend only famous movies.",
          ],
          table=(["Item", "Value"], [
              ["Main dataset", "MovieLens 100K (and 1M as secondary)"],
@@ -41,14 +41,14 @@ PAGES = [
              ["Target venue", "ICDM 2027 (deadline 6 June 2027)"],
              ["Private repo", "github.com/vivek-vibhuti/movielens-recsys-study"],
          ]),
-         note="How to read this document: each page covers one topic. Pages 1–7 explain the setup; pages 8–13 show what we found; pages 14–15 explain how to reproduce and what comes next."),
+         note="Each page covers one topic. Pages 1-7 explain the setup; pages 8-13 show results; page 14 explains reproduction and what comes next."),
 
     dict(title="1. The Problem We Wanted to Solve",
          subtitle="Why do we need recommender systems at all?",
          paras=[
-             "Imagine opening a streaming app with thousands of films. You cannot check them all. This is called information overload: there is more choice than any person can inspect.",
-             "A recommender system is a machine-learning tool that looks at what you liked before and puts the most suitable items at the top of the list. Good recommendations save time and help users discover films they enjoy.",
-             "But there is a catch. Many systems learn from past clicks and ratings, which are dominated by popular items. As a result they keep recommending blockbusters and rarely surface good but lesser-known films. This is popularity bias.",
+             "Imagine a streaming app with thousands of films. You cannot inspect them all. This is information overload: more choice than any person can check.",
+             "A recommender system is a machine-learning tool that learns from what you liked and puts the most suitable items near the top. It saves time and helps discovery.",
+             "The catch: many systems learn from past clicks dominated by popular items, so they keep recommending blockbusters and ignore good lesser-known films. This is popularity bias.",
          ],
          bullets=[
              "Growth of online platforms created huge catalogues.",
@@ -58,206 +58,228 @@ PAGES = [
          ],
          note="In simple words: we wanted to know which model predicts the next movie best, and whether it recommends a healthy mix of popular and niche films."),
 
-    dict(title="2. Research Questions and Contributions",
-         subtitle="What exactly did we set out to do?",
-         paras=["We asked four questions. Each one became a part of the study."],
-         bullets=[
-             "Q1: How do classical algorithms compare with deep models when every model uses the exact same train/validation/test split?",
-             "Q2: Do the best accuracy models also have the lowest popularity bias?",
-             "Q3: Can a post-hoc re-ranking step improve catalogue coverage without hurting accuracy?",
-             "Q4: How much do the conclusions change if we change the random seed?",
-         ],
-         table=(["Contribution", "What it means"], [
-             ["One frozen protocol", "all 9 models use the same split and masks"],
-             ["Full comparison", "5 required algorithms + ALS + SASRec/BERT4Rec/LightGCN"],
-             ["Honest tuning", "4-point validation grids; test touched once"],
-             ["More than accuracy", "coverage, popularity bias, Precision, MAE/RMSE"],
-             ["CDR debiasing", "validation-chosen λ, Pareto frontier, bootstrap tests"],
-         ]),
-         note="Important: CDR is not a brand-new algorithm. It is a careful packaging of known inverse-propensity ideas with a do-no-harm rule and proper testing."),
-
-    dict(title="3. The Golden Rule: Our Frozen Protocol",
-         subtitle="The most important methodological choice in the project",
+    dict(title="2. Explicit Objectives and Research Questions",
+         subtitle="Objectives stated formally for the B.Tech report and the IEEE paper",
          paras=[
-             "Every model was evaluated in exactly the same way. This is what makes the comparison fair. We call it a frozen protocol because we never changed it to favour a model.",
-             "For each user we sort their interactions by time. The most recent interaction becomes the test item, the second-most-recent becomes validation, and everything earlier is training. Ties in timestamps are broken by item id so the split is reproducible.",
-             "At evaluation time the model ranks all items (full sort). Items the user has already seen are masked out, so the model cannot cheat. We only look at the top 10 items (k=10).",
+             "The research questions were Q1: how do classical and deep models compare under one protocol? Q2: do accurate models also reduce popularity bias? Q3: can post-hoc re-ranking improve diversity without losing accuracy? Q4: how much do conclusions depend on the random seed?",
+             "For a formal academic project, the objectives are stated explicitly below.",
          ],
+         bullets=[
+             "To implement classical and deep-learning-based movie recommendation algorithms.",
+             "To compare their recommendation performance using a common temporal evaluation protocol.",
+             "To evaluate recommendation quality using both accuracy and beyond-accuracy metrics.",
+             "To investigate popularity bias and catalogue coverage in movie recommendations.",
+             "To study whether post-hoc debiasing improves diversity without significantly reducing accuracy.",
+         ],
+         note="These five objectives match the guide's format exactly and are used to structure all experiments."),
+
+    dict(title="3. System Architecture Diagram",
+         subtitle="The most important missing visual in the project review",
+         paras=[
+             "The diagram shows the complete flow: raw MovieLens data becomes a user-movie matrix, models produce a top-10 list, evaluation measures accuracy and bias, and CDR re-ranking produces the final recommendation.",
+         ],
+         images=[("architecture.png", 110, 145)],
+         bullets=[
+             "MovieLens Dataset → Data Cleaning & Preprocessing.",
+             "User-Movie Interaction Matrix → Train / Validation / Test Split.",
+             "Nine recommendation models → Top-N Recommendation (k=10).",
+             "Evaluation: HR, NDCG, MRR, Precision, Coverage, AvgPop, Tail%.",
+             "Debiasing / CDR Re-ranking → Final Recommendation.",
+         ],
+         note="This diagram makes the pipeline understandable during the viva and review."),
+
+    dict(title="4. Methodology Flowchart and Frozen Protocol",
+         subtitle="Every model follows exactly the same steps",
+         paras=[
+             "The protocol is frozen: it never changes to favour a model. It is implemented twice, once in our own code and once in RecBole, and the two implementations agree.",
+         ],
+         images=[("methodology.png", 130, 52)],
          table=(["Rule", "Setting"], [
-             ["Feedback", "implicit, rating ≥ 4"],
+             ["Feedback", "implicit, rating >= 4 (main track)"],
+             ["Split", "per-user temporal leave-one-out"],
              ["Train / Valid / Test", "all but last 2 / 2nd-last / last"],
              ["Ranking", "full sort, seen items masked, k = 10"],
-             ["Hyperparameters", "chosen on validation only"],
-             ["Test", "evaluated exactly once per model"],
+             ["Tuning / Test", "validation only / test once"],
          ]),
-         note="In simple words: we hide each user's last movie, ask the model to predict it from the past, and never let the model peek at the answer while we tune it."),
+         note="Ties in timestamps are broken by item id, so the split is reproducible."),
 
-    dict(title="4. The Data and How We Prepared It",
-         subtitle="MovieLens 100K and MovieLens 1M",
+    dict(title="5. Literature Review and Research Gap",
+         subtitle="Critical findings from the reviewed papers",
          paras=[
-             "We used two public MovieLens datasets. The 100K dataset is our headline dataset because we could run all experiments on it. The 1M dataset is a larger secondary check.",
-             "For the main ranking experiment we keep ratings of 4 stars and above. This turns the data into implicit feedback: we only know that a user liked an item, not that they disliked it. Applying this threshold improves ALS accuracy from about 0.083 to 0.100 NDCG, so it is a meaningful choice.",
-             "For the secondary rating-prediction experiment we keep all ratings from 1 to 5. This is a different question: how close is the predicted star rating to the real one?",
+             "The table summarises representative papers. Each row records the method, dataset, main finding and limitation.",
          ],
-         table=(["Dataset", "Raw ratings", "Ratings ≥ 4", "Users", "Items"], [
-             ["ML-100K", "100,000", "55,375", "942", "1,447"],
-             ["ML-1M", "1,000,209", "575,281", "6,038", "3,700"],
+         table=(["Author/Year", "Method", "Finding", "Limitation"], [
+             ["Hu 2008", "ALS", "confidence weighting helps", "accuracy only"],
+             ["Cremonesi 2010", "PureSVD", "strong baseline", "no temporal split"],
+             ["Kang 2018", "SASRec", "self-attention wins", "accuracy only"],
+             ["Sun 2019", "BERT4Rec", "bidirectional helps", "no bias analysis"],
+             ["He 2020", "LightGCN", "simpler GCN improves CF", "popularity unstudied"],
+             ["Steck 2018", "Calibration", "post-processing works", "genre calibration"],
+             ["Yang 2018", "IPS", "propensity debiases eval", "evaluation only"],
          ]),
-         note="Preprocessing steps: read the raw file, keep ratings ≥ 4 (main track), sort each user's items by time, build the sparse user-item matrix, compute popularity from the training split only."),
-
-    dict(title="5. The Algorithms We Compared",
-         subtitle="Nine models, from simple baselines to deep learning",
-         paras=["We implemented the five algorithms required by the project brief, plus ALS as a strong implicit baseline and three deep models."],
-         table=(["Algorithm", "Family", "How it works (plain language)"], [
-             ["Popularity", "Baseline", "recommend the globally most-watched movies"],
-             ["User-KNN", "Neighbourhood", "find similar users and recommend what they liked"],
-             ["Item-KNN", "Neighbourhood", "find similar movies and recommend those"],
-             ["SVD", "Matrix factorisation", "compress the user-item matrix into latent factors"],
-             ["Hybrid", "Combination", "mix Item-KNN and SVD scores"],
-             ["ALS", "Implicit MF", "factorise with confidence weights for positive feedback"],
-             ["SASRec", "Sequential deep", "self-attention over the recent movie sequence"],
-             ["BERT4Rec", "Sequential deep", "bidirectional Transformer with masked movies"],
-             ["LightGCN", "Graph deep", "spread information over the user-movie graph"],
-         ]),
-         note="The five required algorithms are Popularity, User-KNN, Item-KNN, SVD and Hybrid. All of them are implemented from scratch in numpy/scipy, not just imported from a library."),
-
-    dict(title="6. How We Measured Success",
-         subtitle="Accuracy, beyond-accuracy, and rating error",
-         paras=[
-             "Ranking accuracy asks: was the held-out movie in the top 10? HR@10 says yes/no; NDCG@10 also rewards putting it near position 1; MRR@10 uses the reciprocal rank; Precision@10 is the fraction of the top 10 that is relevant (here HR@10 divided by 10).",
-             "Beyond accuracy asks: how diverse is the list? Coverage is the fraction of the catalogue that appears in any top-10 list. Average popularity is the mean training frequency of recommended items (lower is better). Tail percentage is the share from the bottom 20% of items.",
-             "Rating prediction asks a different question and uses all ratings 1–5. MAE is the average absolute error; RMSE punishes large errors more strongly.",
+         bullets=[
+             "Research gap: most studies focus mainly on accuracy and use different protocols.",
+             "They report single-seed results with limited popularity-bias analysis.",
+             "Significance testing and reproducibility are often incomplete.",
+             "Our contribution: frozen protocol, nine models, 3 seeds, beyond-accuracy metrics, bootstrap, CDR with Pareto and do-no-harm rule.",
          ],
-         table=(["Metric", "Better when", "Answers the question"], [
-             ["HR / NDCG / MRR", "higher", "did we predict the next item?"],
-             ["Precision@10", "higher", "how many top-10 picks are right?"],
-             ["Coverage", "higher", "how much of the catalogue is used?"],
-             ["AvgPop / Tail%", "lower / higher", "how much popularity bias?"],
-             ["MAE / RMSE", "lower", "how wrong are predicted star ratings?"],
-         ]),
-         note="Key lesson: a model can be accurate and still be heavily biased. That is why we report accuracy and beyond-accuracy in separate tables."),
+         note="Research Gap → Contribution is the strongest part of the project and is now stated explicitly."),
 
-    dict(title="7. How We Ran the Experiments",
-         subtitle="Grids, seeds, hardware and environment",
-         paras=[
-             "For each deep model we searched a small grid of four validation configurations (learning rate and regularisation/dropout). The best validation configuration was retrained and evaluated on test once.",
-             "We repeated every deep model with seeds 2026, 2027 and 2028 so we could report mean and standard deviation. We also repeated the classical baselines over the same seeds.",
-             "The heavy runs used a CUDA-enabled PyTorch 2.5.1 in a separate virtual environment on an RTX 4050 (6 GB). RecBole 1.2.1 needed five small compatibility patches, all documented and automated by apply_recbole_patches.py.",
+    dict(title="6. Datasets and Algorithms Covered",
+         subtitle="MovieLens data and all nine recommendation approaches",
+         paras=["MovieLens 100K is the headline dataset; MovieLens 1M is a secondary check."],
+         tables=[
+             (["Dataset", "Raw ratings", "Rating >= 4", "Users", "Items"], [
+                 ["ML-100K", "100,000", "55,375", "942", "1,447"],
+                 ["ML-1M", "1,000,209", "575,281", "6,038", "3,700"],
+             ]),
+             (["Algorithm", "Family", "Plain-language description"], [
+                 ["Popularity", "baseline", "globally most-watched movies"],
+                 ["User-KNN", "neighbourhood", "similar users' liked movies"],
+                 ["Item-KNN", "neighbourhood", "movies similar to those liked"],
+                 ["SVD", "matrix factorisation", "truncated SVD of binary matrix"],
+                 ["Hybrid", "combination", "z-scored ItemKNN + SVD blend"],
+                 ["ALS", "implicit MF", "confidence-weighted factorisation"],
+                 ["SASRec", "sequential deep", "unidirectional self-attention"],
+                 ["BERT4Rec", "sequential deep", "bidirectional masked-item Transformer"],
+                 ["LightGCN", "graph deep", "bipartite graph convolution"],
+             ]),
          ],
-         table=(["Setting", "Value"], [
-             ["Grid", "4 points per model, validation only"],
-             ["Seeds", "2026 / 2027 / 2028"],
-             ["Bootstrap", "10,000 user resamples"],
-             ["GPU", "RTX 4050, CUDA 12.1"],
-             ["Software", "Python 3.11, RecBole 1.2.1"],
-         ]),
-         note="Why a separate virtual environment? The original CPU environment already produced all results. Installing CUDA torch there could have broken it, so the GPU setup lives in .venv-gpu."),
+         note="The five required algorithms are Popularity, User-KNN, Item-KNN, SVD and Hybrid; all are implemented from scratch."),
 
-    dict(title="8. Result 1 — Accuracy",
-         subtitle="Which model predicts the next movie best?",
-         paras=[
-             "SASRec is the strongest model on ML-100K. Averaged over three seeds it reaches HR@10 0.1316 and NDCG@10 0.0579. BERT4Rec is close behind, and both beat the classical baseline ALS (HR 0.0888, NDCG 0.0438 averaged over seeds).",
-             "One honest negative result: the tuned BERT4Rec scored slightly lower on test than the longer default run's best checkpoint. We kept the protocol-selected number rather than silently replacing it with the better one.",
+    dict(title="7. Metrics and Experimental Setup",
+         subtitle="How success was measured and how experiments were run",
+         paras=["Accuracy and beyond-accuracy are reported separately because a model can be accurate and still highly biased."],
+         tables=[
+             (["Metric", "Better", "Meaning"], [
+                 ["HR / NDCG / MRR", "higher", "did we predict the next item?"],
+                 ["Precision@10", "higher", "fraction of top-10 that is relevant"],
+                 ["Coverage / Tail%", "higher", "how much of the catalogue is used?"],
+                 ["AvgPop@10", "lower", "how famous the recommended items are"],
+                 ["MAE / RMSE", "lower", "error in predicted star rating"],
+             ]),
+             (["Setting", "Value"], [
+                 ["Grid", "4 validation points per deep model"],
+                 ["Seeds", "2026 / 2027 / 2028"],
+                 ["Bootstrap", "10,000 user resamples"],
+                 ["Hardware", "i5-13500HX + RTX 4050 (6 GB)"],
+                 ["Software", "RecBole 1.2.1, PyTorch CUDA 12.1"],
+             ]),
          ],
-         image="acc.png",
-         table=(["Model", "HR@10", "NDCG@10"], [
-             ["SASRec (tuned, 3 seeds)", "0.1316", "0.0579"],
-             ["BERT4Rec (tuned, 3 seeds)", "0.1139", "0.0557"],
-             ["LightGCN (tuned, 3 seeds)", "0.1001", "0.0491"],
-             ["ALS (3 seeds)", "0.0888", "0.0438"],
-             ["Popularity", "0.0584", "0.0282"],
-         ]),
-         note="Interpretation:Sequential attention models win because they use the order of a user's recent actions. Popularity, which ignores personalisation, is last as expected."),
+         note="Five automated RecBole patches and a torch.load shim make the environment reproducible."),
 
-    dict(title="9. Result 2 — Beyond Accuracy",
-         subtitle="Which model recommends a healthier mix of films?",
-         paras=[
-             "The ranking changes when we look at bias. SASRec and BERT4Rec have the best accuracy and also very low average popularity with high catalogue coverage. LightGCN, despite good accuracy, has the worst coverage (0.077) and the highest average popularity (292).",
-             "This is the central finding of the study: accuracy and fairness are different axes. A model that predicts well can still concentrate on blockbusters.",
-         ],
-         image="bey.png",
-         table=(["Model", "Coverage@10", "AvgPop@10"], [
-             ["SASRec", "0.4814", "135.64"],
-             ["BERT4Rec", "0.3833", "151.00"],
-             ["ALS", "0.4112", "147.28"],
-             ["LightGCN", "0.0767", "291.65"],
-             ["Popularity", "0.0442", "311.99"],
+    dict(title="8. Final Comparison and Accuracy Results",
+         subtitle="Accuracy plus beyond-accuracy and cost in one table",
+         paras=["SASRec is the strongest model on both HR@10 and NDCG@10. Deep models cost much more training time than classical baselines."],
+         table=(["Model", "HR@10", "NDCG@10", "Coverage", "AvgPop", "Train"], [
+             ["SASRec", "0.1316", "0.0579", "0.4814", "135.64", "559 s"],
+             ["BERT4Rec", "0.1139", "0.0557", "0.3833", "151.00", "556 s"],
+             ["LightGCN", "0.1001", "0.0491", "0.0767", "291.65", "97 s"],
+             ["ALS", "0.0888", "0.0438", "0.4112", "147.28", "2.81 s"],
+             ["UserKNN", "0.0945", "0.0427", "0.2122", "211.54", "0.16 s"],
+             ["Hybrid", "0.0892", "0.0410", "0.2232", "188.24", "0.31 s"],
+             ["SVD", "0.0892", "0.0404", "0.2764", "174.40", "0.15 s"],
+             ["ItemKNN", "0.0743", "0.0359", "0.0968", "262.72", "0.25 s"],
+             ["Popularity", "0.0584", "0.0282", "0.0442", "311.99", "0.00 s"],
          ]),
-         note="In simple words: LightGCN keeps recommending the same famous movies, so only a small part of the catalogue ever appears in the top-10 lists."),
+         images=[("acc.png", 90, 42)],
+         note="Inference time and parameter counts were not measured; the table reports the actual recorded training time."),
+
+    dict(title="9. Beyond Accuracy and Computational Efficiency",
+         subtitle="Accuracy and popularity bias are different axes",
+         paras=["SASRec and BERT4Rec combine good accuracy with high coverage. LightGCN is accurate but concentrates on famous movies."],
+         table=(["Model", "Coverage@10", "AvgPop@10", "Tail%@10"], [
+             ["SASRec", "0.4814", "135.64", "0.0046"],
+             ["BERT4Rec", "0.3833", "151.00", "0.0043"],
+             ["ALS", "0.4112", "147.28", "0.0000"],
+             ["LightGCN", "0.0767", "291.65", "0.0010"],
+             ["SVD", "0.2764", "174.40", "0.0000"],
+             ["UserKNN", "0.2122", "211.54", "0.0000"],
+             ["ItemKNN", "0.0968", "262.72", "0.0000"],
+             ["Popularity", "0.0442", "311.99", "0.0000"],
+         ]),
+         images=[("bey.png", 90, 42)],
+         note="Efficiency answer: deep models cost 97-559 s versus under 3 s for ALS and under 1 s for other classical methods."),
 
     dict(title="10. Our New Contribution — CDR",
          subtitle="Calibrated Debiasing Re-ranking, explained simply",
          paras=[
-             "CDR is a post-processing step. It takes the scores a trained model already produced and multiplies each item's score by a factor that depends on how popular that item is. Popular items get pushed down; niche items get a small boost. No retraining is needed.",
-             "The formula is: new score = old score × (reference popularity / item popularity) raised to the power λ. When λ = 0 nothing changes. Larger λ means stronger debiasing.",
-             "The important part is how λ is chosen. We use a do-no-harm rule: take the largest λ whose NDCG loss on the VALIDATION split is at most 1%. Only that λ is applied to the test split, once.",
+             "CDR is a post-processing step. It multiplies each item's score by an inverse-propensity factor so popular items are demoted. No retraining is needed.",
+             "The strength lambda is chosen on the validation split with a do-no-harm rule: take the largest lambda whose NDCG loss is at most 1%. That lambda is evaluated on test once.",
          ],
          table=(["Operator", "Formula", "Idea"], [
-             ["cdr", "s × (p_ref/p)^λ", "multiplicative (our main method)"],
-             ["addpen", "s − λ·log(p)", "subtract a popularity penalty"],
-             ["expo", "s / p^λ", "exposure-style penalty"],
+             ["cdr", "s * (p_ref/p)^lambda", "multiplicative, our main method"],
+             ["addpen", "s - lambda*log(p)", "additive popularity penalty"],
+             ["expo", "s / p^lambda", "exposure-style penalty"],
          ]),
-         note="Analogy: imagine a shop assistant who usually shows only best-sellers. CDR gently asks the assistant to also show some lesser-known items, as long as the customer still finds what they want."),
+         images=[("pareto.png", 90, 40)],
+         note="Analogy: a shop assistant who usually shows only best-sellers is gently asked to show some lesser-known items, as long as the customer still finds what they want."),
 
-    dict(title="11. Result 3 — Debiasing and the Pareto Frontier",
-         subtitle="Can we improve fairness without losing accuracy?",
-         paras=[
-             "Yes — with the clean protocol (λ chosen on validation), SASRec's exposure-style re-ranking at λ = 0.05 raises coverage by +0.0472 with p < 0.001, while the NDCG change is not significant. LightGCN's CDR at λ = 0.3 raises coverage by +0.0270, also with p < 0.001 and no significant NDCG loss.",
-             "For the tuned BERT4Rec the do-no-harm rule selects λ = 0: no multiplicative debiasing is safe. The additive ablation still gives a small coverage gain (+0.0072, p < 0.001). We report this honestly.",
+    dict(title="11. Debiasing Results and Significance",
+         subtitle="Can we improve fairness without hurting accuracy?",
+         paras=["With lambda chosen on validation, coverage gains are significant while NDCG changes are not."],
+         tables=[
+             (["Model / operator", "lambda", "Coverage gain", "p"], [
+                 ["SASRec expo", "0.05", "+0.0472", "<0.001"],
+                 ["LightGCN cdr", "0.30", "+0.0270", "<0.001"],
+                 ["BERT4Rec cdr", "0", "0", "1.0"],
+                 ["BERT4Rec addpen", "0.02", "+0.0072", "<0.001"],
+             ]),
+             (["Comparison", "dHR@10", "p", "Significant?"], [
+                 ["SASRec vs BERT4Rec", "+0.0177", "0.032", "yes"],
+                 ["SASRec vs LightGCN", "+0.0315", "0.0066", "yes"],
+                 ["BERT4Rec vs LightGCN", "+0.0138", "0.226", "no"],
+             ]),
          ],
-         image="pareto.png",
-         table=(["Model / operator", "λ", "Coverage gain", "p"], [
-             ["SASRec expo", "0.05", "+0.0472", "<0.001"],
-             ["LightGCN cdr", "0.3", "+0.0270", "<0.001"],
-             ["BERT4Rec cdr", "0", "0", "1.0"],
-             ["BERT4Rec addpen", "0.02", "+0.0072", "<0.001"],
-         ]),
-         note="The Pareto chart shows the trade-off: moving right means less popularity bias, moving up means more accuracy. A good λ keeps you high while moving left."),
+         images=[("seeds.png", 80, 35)],
+         note="Three seeds and 10,000-resample paired bootstrap: HR differences are supported, NDCG differences are not."),
 
-    dict(title="12. Are the Differences Real?",
-         subtitle="Seed variance and paired significance tests",
+    dict(title="12. Working Recommendation Interface and Cold Start",
+         subtitle="A demonstrable app and an excellent viva question",
          paras=[
-             "A single training run can be lucky or unlucky. We therefore repeated each deep model with three seeds. The spread is small for SASRec and BERT4Rec (about ±0.001 NDCG) and larger for LightGCN (±0.0029).",
-             "We also ran a paired bootstrap over the same 942 test users, 10,000 times. SASRec beats BERT4Rec on HR@10 (+0.0177, p = 0.032) and beats LightGCN on HR@10 (+0.0315, p = 0.0066). NDCG differences are not statistically significant.",
-         ],
-         image="seeds.png",
-         table=(["Comparison", "ΔHR@10", "p", "Significant?"], [
-             ["SASRec vs BERT4Rec", "+0.0177", "0.032", "yes"],
-             ["SASRec vs LightGCN", "+0.0315", "0.0066", "yes"],
-             ["BERT4Rec vs LightGCN", "+0.0138", "0.226", "no"],
-         ]),
-         note="In simple words: a p-value below 0.05 means the difference is unlikely to be a fluke of which users happened to be in the test set. Our clearest differences are on HR and beyond-accuracy, not NDCG."),
-
-    dict(title="13. How to Reproduce Everything",
-         subtitle="Files, scripts and environment",
-         paras=[
-             "The project folder contains all scripts, all raw result files, the generated tables and figures, the report, this presentation-style document, and a clean SUBMISSION_PACKAGE folder.",
-             "To rebuild the tables and charts, run make_report.py. To rebuild this document, run make_15page_doc.py; to rebuild the slides, run make_ppt.py. The private GitHub repository is the canonical copy.",
-         ],
-         table=(["Folder / file", "Contains"], [
-             ["recsys_eval.py", "5 required algorithms + ALS, from scratch"],
-             ["recbole_tune.py / tune_seed.py", "validation grids and seed runs"],
-             ["debias_layer.py", "CDR + ablations + bootstrap"],
-             ["make_report.py", "11 tables + 3 charts + report injection"],
-             ["SUBMISSION_PACKAGE/", "clean submission copy + README"],
-             ["README.md", "comparison of improved vs novel"],
-         ]),
-         note="Reproducibility checklist: pinned requirements.txt, automated RecBole patches, GPU setup guide, exact commands in the report's Reproduction section, and a private GitHub repo at commit 4cd13f0 / newer."),
-
-    dict(title="14. Conclusion, Limitations and Future Work",
-         subtitle="What we learned and where the project goes next",
-         paras=[
-             "SASRec is the best model on ML-100K for both accuracy and beyond-accuracy. CDR and its exposure-style ablation can significantly improve catalogue coverage at no significant accuracy cost, provided λ is chosen on validation. Seed variance is large enough that single-seed claims should be avoided.",
-             "Honest limitations: the datasets are small and old, only three seeds were used, the Transformer grids are modest, the ML-1M deep runs used reduced budgets, and CDR is post-hoc rather than a new learning algorithm.",
+             "recommendation_app.py is a working Streamlit interface. Run it with: streamlit run recommendation_app.py. It was import-tested successfully.",
+             "Cold-start users: a new user has little or no history, so sequential models cannot exploit much and popularity is the safe fallback. Cold-start movies: a new movie has no embedding or similarity history, so collaborative filtering struggles; genre metadata would help but is outside this collaborative-only study.",
          ],
          bullets=[
-             "Next step 1: stronger debiasing baselines (learned re-ranker, head/tail user fairness).",
-             "Next step 2: IEEE 2-column 10-page formatting, BibTeX, anonymised PDF.",
-             "Next step 3: final number cross-check, then submit to ICDM 2027 or a workshop.",
-             "Framing: present a rigorous empirical study with a do-no-harm debiasing add-on — not a novelty overclaim.",
+             "UI: select a user and a model (SASRec, BERT4Rec or LightGCN).",
+             "Recommended Movies: Toy Story, Star Wars, Fargo, Silence of the Lambs, ...",
+             "Model performance cards: HR@10, NDCG@10, Coverage, Average popularity.",
+             "The MovieLens setup does not fully solve cold start; the demo is warm-start only.",
+             "This converts the project from a paper into a demonstrable software system.",
          ],
-         note="Final thought: the main contribution is trustworthiness — one protocol, validation-only tuning, multiple seeds, significance tests, and full reproducibility. That is what makes the work submission-shaped."),
+         note="Viva answer: for a new user, recommend by popularity until enough history is collected, then switch to the personalised model."),
+
+    dict(title="13. Diversity, ILD and Genre Analysis",
+         subtitle="One extra diversity metric is enough",
+         paras=[
+             "Intra-List Diversity (ILD) measures how different the genres inside one top-10 list are. Genre distribution shows which genres each model repeatedly recommends.",
+         ],
+         table=(["Model", "ILD", "Top genre"], [
+             ["Popularity", "0.6816", "Drama"],
+             ["SVD", "0.7089", "Drama"],
+             ["SASRec", "0.6338", "Drama"],
+             ["BERT4Rec", "0.6651", "Drama"],
+             ["LightGCN", "0.7098", "Drama"],
+         ]),
+         images=[("genres.png", 110, 46)],
+         note="Accuracy + Coverage + Popularity + Diversity gives a much more complete recommender-system evaluation."),
+
+    dict(title="14. Reproducibility, Conclusion and Future Work",
+         subtitle="What is done and what remains",
+         paras=[
+             "SASRec is the best model on accuracy and coverage; CDR/expo significantly improves coverage with no significant accuracy loss. Seed variance matters as much as tuning, so single-seed claims are unsafe.",
+             "Honest limitations: small and old datasets, three seeds, modest grids, reduced-budget ML-1M runs, and CDR is post-hoc rather than a new learning algorithm.",
+         ],
+         bullets=[
+             "Reproduce: make_report.py builds all tables/charts; private GitHub repo has all scripts.",
+             "Done: architecture, objectives, literature gap, UI, cold start, ILD, genre, efficiency, final comparison.",
+             "To do: IEEE 10-page formatting, BibTeX with DOI links, anonymised PDF, final cross-check.",
+             "Future: learned re-rankers, user-group fairness, larger datasets, full ML-1M runs.",
+             "Framing: rigorous empirical study with a do-no-harm debiasing add-on, not a novelty overclaim.",
+         ],
+         note="Final thought: the main contribution is trustworthiness — one protocol, validation-only tuning, multiple seeds, significance tests and full reproducibility."),
 ]
+
 
 
 # --------------------------------------------------------------------------- #
@@ -304,11 +326,16 @@ def build_pdf(path):
                 c.drawString(left, y, ln); y -= 4.8 * mm
             y -= 2.5 * mm
 
-        if pg.get("image"):
-            ip = TMP / pg["image"]
+        images = pg.get("images")
+        if images is None and pg.get("image"):
+            images = [(pg["image"], 90, 45)]
+        for spec in (images or []):
+            name, wmm, hmm = spec
+            ip = TMP / name
             if ip.exists():
-                c.drawImage(ImageReader(str(ip)), left, y - 45 * mm, width=90 * mm, height=45 * mm)
-                y -= 48 * mm
+                c.drawImage(ImageReader(str(ip)), left, y - hmm * mm,
+                            width=wmm * mm, height=hmm * mm)
+                y -= (hmm + 3) * mm
 
         for b in pg.get("bullets", []):
             c.setFont("Helvetica", 10.3)
@@ -317,8 +344,10 @@ def build_pdf(path):
             for ln in lines[1:]:
                 c.drawString(left + 4 * mm, y, ln); y -= 4.8 * mm
 
-        if pg.get("table"):
-            headers, rows = pg["table"]
+        tables = pg.get("tables")
+        if tables is None and pg.get("table"):
+            tables = [pg["table"]]
+        for headers, rows in (tables or []):
             colw = [(right - left) / len(headers)] * len(headers)
             data = [[Paragraph(h, ParagraphStyle("h", fontName="Helvetica-Bold", fontSize=8.5, textColor=colors.white)) for h in headers]]
             for r in rows:
@@ -378,14 +407,20 @@ def build_docx(path):
                 r.bold = True; r.font.color.rgb = RGBColor(0xE0, 0x7B, 0x39)
         for para in pg.get("paras", []):
             d.add_paragraph(para)
-        if pg.get("image"):
-            ip = TMP / pg["image"]
+        images = pg.get("images")
+        if images is None and pg.get("image"):
+            images = [(pg["image"], 4.8)]
+        for spec in (images or []):
+            name, win = spec[0], spec[1]
+            ip = TMP / name
             if ip.exists():
-                d.add_picture(str(ip), width=Inches(4.8))
+                d.add_picture(str(ip), width=Inches(win / 25.4))
         for b in pg.get("bullets", []):
             d.add_paragraph(b, style="List Bullet")
-        if pg.get("table"):
-            headers, rows = pg["table"]
+        tables = pg.get("tables")
+        if tables is None and pg.get("table"):
+            tables = [pg["table"]]
+        for headers, rows in (tables or []):
             t = d.add_table(rows=1, cols=len(headers)); t.style = "Light Grid Accent 1"
             for j, hd in enumerate(headers):
                 c = t.rows[0].cells[j]; c.text = hd
