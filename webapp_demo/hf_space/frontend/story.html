@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Movie Recommender Story</title>
+  <link rel="stylesheet" href="story.css" />
+</head>
+<body>
+  <div id="stage">
+
+    <section class="scene active" data-bg="1">
+      <div class="icon">🍿</div>
+      <h1>1,000 films.<br/>One evening.</h1>
+      <p class="big">What do you watch?</p>
+      <p class="small">Scrolling forever is exhausting. That is exactly the problem this project solves.</p>
+    </section>
+
+    <section class="scene" data-bg="2">
+      <div class="icon">🤝</div>
+      <h2>What is a recommender?</h2>
+      <p class="big">A friend who knows your taste.</p>
+      <p class="small">It watches what you liked before, learns your pattern, and suggests what you might like next.</p>
+      <div class="chips"><span>🎬 Movies</span><span>🎵 Music</span><span>🛒 Shopping</span></div>
+    </section>
+
+    <section class="scene" data-bg="3">
+      <div class="icon">📢</div>
+      <h2>The catch: popularity bias</h2>
+      <p class="big">The friend keeps recommending<br/>only blockbusters.</p>
+      <p class="small">Because famous movies are watched most, the system learns to push them again and again. Good small films never get a chance.</p>
+    </section>
+
+    <section class="scene" data-bg="4">
+      <div class="icon">🏁</div>
+      <h2>Our experiment</h2>
+      <p class="big">9 recommenders.<br/>The same exam paper.</p>
+      <p class="small">Classical methods (Popularity, User-KNN, Item-KNN, SVD, Hybrid, ALS) and deep models (SASRec, BERT4Rec, LightGCN) were all tested under identical rules.</p>
+      <div class="numbers"><div><b>9</b><span>models</span></div><div><b>3</b><span>seeds each</span></div><div><b>1</b><span>protocol</span></div></div>
+    </section>
+
+    <section class="scene" data-bg="5">
+      <div class="icon">🔒</div>
+      <h2>The rules (frozen protocol)</h2>
+      <ol class="steps">
+        <li>Hide each user's <b>most recent</b> movie → the exam question.</li>
+        <li>Hide the <b>second most recent</b> → for tuning only.</li>
+        <li>Train on everything older.</li>
+        <li>Tune <b>without peeking</b> at the exam answer.</li>
+        <li>Check the answer <b>once</b>.</li>
+      </ol>
+      <p class="small">Same rules for every model, so differences come from the model, not the setup.</p>
+    </section>
+
+    <section class="scene" data-bg="6">
+      <div class="icon">🥇</div>
+      <h2>Who won?</h2>
+      <p class="big">SASRec: 13.2%<br/><span class="muted">Popularity: 5.8%</span></p>
+      <p class="small">HR@10 = the hidden movie was found in the top 10. The winner learns from the <b>order</b> of what you watched recently.</p>
+      <div class="bar-row">
+        <div class="bar" style="--w:13.2%"><span>SASRec 13.2%</span></div>
+        <div class="bar" style="--w:11.4%"><span>BERT4Rec 11.4%</span></div>
+        <div class="bar" style="--w:10.0%"><span>LightGCN 10.0%</span></div>
+        <div class="bar" style="--w:5.8%"><span>Popularity 5.8%</span></div>
+      </div>
+    </section>
+
+    <section class="scene" data-bg="7">
+      <div class="icon">🔍</div>
+      <h2>The twist</h2>
+      <p class="big">Accurate ≠ fair.</p>
+      <p class="small">LightGCN is accurate, yet it recommends only <b>8% of the catalogue</b>. The same famous movies appear again and again.</p>
+      <div class="donut"><span>8%</span></div>
+    </section>
+
+    <section class="scene" data-bg="8">
+      <div class="icon">🎚️</div>
+      <h2>Our fix: CDR</h2>
+      <p class="big">Turn down the volume<br/>on blockbusters.</p>
+      <p class="small">After the model ranks, we gently lower the score of very popular films. One knob (λ) controls how strong. We only turn it up while accuracy stays within 1%.</p>
+      <div class="numbers"><div><b>+4.7</b><span>coverage points</span></div><div><b>0</b><span>significant accuracy loss</span></div></div>
+    </section>
+
+    <section class="scene" data-bg="9">
+      <div class="icon">🕵️</div>
+      <h2>We stayed honest</h2>
+      <p class="big">Not every result was good news.</p>
+      <p class="small">Tuned BERT4Rec scored <b>lower</b> than its default run, and ALS's first score was a lucky seed. We report both instead of hiding them.</p>
+    </section>
+
+    <section class="scene" data-bg="10">
+      <div class="icon">🎬</div>
+      <h1>Now try it yourself.</h1>
+      <p class="big">Pick a movie. See what it suggests.</p>
+      <a class="cta" href="/">Open the live demo →</a>
+      <p class="small">Choose "By movie", type any film, and slide λ to watch the list change.</p>
+    </section>
+  </div>
+
+  <div id="hud">
+    <button id="prev" title="Previous (←)">◀</button>
+    <button id="play" title="Play / pause (space)">⏸</button>
+    <button id="next" title="Next (→)">▶</button>
+    <div id="dots"></div>
+    <a id="skip" href="/">skip to demo</a>
+  </div>
+  <div id="progress"><div id="progress-bar"></div></div>
+
+  <script src="story.js?v=1"></script>
+</body>
+</html>

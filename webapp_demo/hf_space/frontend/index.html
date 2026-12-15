@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MovieLens Recommender Studio</title>
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">🎬</span>
+      <div>
+        <h1>MovieLens Recommender <span class="grad">Studio</span></h1>
+        <p>9 trained models · MovieLens-100K · one frozen temporal protocol</p>
+      </div>
+    </div>
+    <div class="head-right">
+      <div class="pill" id="stat-pill">loading…</div>
+      <a class="ghost-btn" href="/story.html">▶ Watch the story</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel models-panel" id="models-panel">
+      <h2><span class="num">1</span> Choose a model</h2>
+      <h3>Our implementation · classical</h3>
+      <div class="grid" id="models-classical"></div>
+      <h3>RecBole · deep learning</h3>
+      <div class="grid" id="models-deep"></div>
+      <p class="hint" id="deep-hint" hidden>
+        Deep models come from cached full-sort scores. The cache stores no user ids,
+        so they are browsed as anonymous test cases.
+      </p>
+      <p class="hint" id="movie-hint" hidden>
+        “By movie” uses item–item cosine similarity of co-liked films (the Item-KNN
+        view), so model choice does not change it.
+      </p>
+
+      <h2 class="leaderboard-title"><span class="num">★</span> Leaderboard · NDCG@10</h2>
+      <div id="leaderboard" class="leaderboard"></div>
+    </section>
+
+    <section class="panel right">
+      <div class="mode-toggle">
+        <button class="mode active" id="mode-user">By user</button>
+        <button class="mode" id="mode-movie">By movie</button>
+      </div>
+
+      <h2><span class="num">2</span> Pick an input</h2>
+      <div class="row" id="user-controls">
+        <label id="who-label" for="who">User</label>
+        <button class="mini" id="prev">◀</button>
+        <input id="who" type="number" min="0" value="0" />
+        <button class="mini" id="next">▶</button>
+        <button class="mini" id="random">🎲 random</button>
+      </div>
+
+      <div class="row" id="movie-controls" hidden>
+        <label for="movie">Movie</label>
+        <div class="movie-pick">
+          <input id="movie" readonly placeholder="Click to choose a movie…" />
+          <span class="caret">▾</span>
+        </div>
+        <button class="mini" id="m-prev">◀</button>
+        <button class="mini" id="m-next">▶</button>
+        <button class="mini" id="m-random">🎲</button>
+      </div>
+      <div id="movie-info" class="movie-info" hidden></div>
+
+      <div class="row">
+        <label for="k">Top-k</label>
+        <select id="k"><option>5</option><option selected>10</option><option>20</option></select>
+        <label for="lam">CDR λ</label>
+        <input id="lam" type="range" min="0" max="1" step="0.01" value="0" />
+        <output id="lam-out">0.00</output>
+      </div>
+      <div class="row">
+        <button id="run" class="primary">⚡ Recommend</button>
+        <button id="reveal">👁 Reveal</button>
+        <button id="compare">⇄ Compare classical</button>
+      </div>
+      <div id="reveal-box" class="reveal" hidden></div>
+
+      <div class="results-head">
+        <h2><span class="num">3</span> Recommendations</h2>
+        <div id="pop-badge" class="badge" hidden></div>
+      </div>
+      <ol id="rec-list" class="rec-list"></ol>
+
+      <div id="diff-wrap" class="diff" hidden>
+        <h3>Debiasing effect · λ = <span id="diff-lam">0</span></h3>
+        <div id="diff-list" class="diff-list"></div>
+      </div>
+
+      <div id="compare-wrap" class="compare" hidden>
+        <h3>All classical models for the same user</h3>
+        <div id="compare-grid" class="compare-grid"></div>
+      </div>
+
+      <div id="history-wrap" class="history" hidden>
+        <h3>Recently rated (≥ 4 ★)</h3>
+        <div id="history" class="chips"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="movie-dialog">
+    <div class="dlg-head">
+      <h3>Choose a movie</h3>
+      <button class="mini" id="dlg-close">✕</button>
+    </div>
+    <input id="dlg-search" placeholder="Search by title…" autocomplete="off" />
+    <div id="dlg-list" class="dlg-list"></div>
+  </dialog>
+
+  <div id="toast" class="toast"></div>
+  <script src="app.js?v=4"></script>
+</body>
+</html>
