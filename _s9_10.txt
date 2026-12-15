@@ -1,0 +1,69 @@
+=== SLIDE 9 ===
+Classical Models Explained
+9
+Popularity
+baseline
+Recommends the globally most-watched movies to everyone. No personalisation.
+Example: everyone gets this week's top-10 box-office list.
+HR@10 = 0.0584
+User-KNN
+neighbourhood (k = 20)
+Finds users with similar tastes and recommends what they liked.
+Example: Asha and Ravi both liked Heat and Fargo, so Ravi's other likes go to Asha.
+HR@10 = 0.0945
+Item-KNN
+neighbourhood (k = 200)
+Finds movies liked by the same people and recommends similar movies.
+Example: fans of Toy Story also liked Aladdin, so suggest Aladdin.
+HR@10 = 0.0743
+SVD
+matrix factorisation (rank 32)
+Compresses the user-movie matrix into 32 hidden "taste" factors; score = user taste × movie traits.
+Example: one factor may mean action vs romance.
+HR@10 = 0.0892
+Hybrid
+Item-KNN + SVD (α = 0.25)
+Blends the two score lists to combine local similarity with global taste factors.
+Example: a movie ranked mid by both can beat one ranked high by only one.
+HR@10 = 0.0892
+ALS
+implicit MF, 12 iterations
+Alternately solves user and movie factors; confidence weights treat likes as strong signals and gaps as weak.
+Example: a missing rating is "unknown", not "disliked".
+HR@10 = 0.0888 (3 seeds)
+=== SLIDE 10 ===
+Deep Learning Models Explained
+10
+SASRec
+m1
+m2
+m3
+m4
+?
+attention weighs the recent sequence
+sequential, self-attention
+Looks back over the recent movie sequence and learns which earlier movies matter most for the next one.
+Example: after Alien, Aliens, it expects a sequel or sci-fi next.
+HR@10 0.1316 · NDCG 0.0579 · Coverage 0.54
+BERT4Rec
+m1
+m2
+[M]
+m4
+m5
+reads both sides of the hidden movie
+sequential, bidirectional
+Hides some movies in a sequence ([MASK]) and learns to fill them using context from both sides.
+Example: Toy Story, [MASK], Toy Story 2 points to a family animation.
+HR@10 0.1139 · NDCG 0.0557 · Coverage 0.37
+LightGCN
+U1
+U2
+M1
+M2
+M3
+messages travel along like-links
+graph convolution
+Treats users and movies as a graph and spreads information along "liked" links to learn embeddings.
+Example: popular movies have many links, so they dominate the lists.
+HR@10 0.1001 · NDCG 0.0491 · Coverage 0.08
