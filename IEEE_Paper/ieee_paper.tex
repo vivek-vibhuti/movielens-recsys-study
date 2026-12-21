@@ -2,14 +2,7 @@
 % IEEE two-column conference paper (IEEEtran)
 % Project: Comparative Analysis of Machine Learning Techniques
 %          for Personalized Movie Recommendation
-%
-% HOW TO USE:
-%  1. Upload this folder (ieee_paper.tex + figures/) to Overleaf.
-%  2. Compile with pdfLaTeX (or XeLaTeX). IEEEtran is preinstalled on Overleaf.
-%  3. Verify every specific claim against your own experiment logs.
-%  4. Tables and figures contain the experimental numbers.
-%  5. Keep anonymous for double-blind review; fill author details camera-ready.
-%  6. Every reference now has a clickable DOI/URL so readers can open the source.
+
 % ============================================================
 
 \documentclass[conference,10pt]{IEEEtran}
@@ -19,20 +12,17 @@
 \usepackage{booktabs}
 \usepackage{cite}
 \usepackage{url}
-\usepackage[hidelinks]{hyperref}
 
 \title{Comparative Analysis of Machine Learning Techniques for
        Personalized Movie Recommendation}
 
 % ---- DOUBLE BLIND: keep anonymous during submission ----
 \author{
-  \IEEEauthorblockN{Anonymous Author(s)}
-  \IEEEauthorblockA{Anonymous Institution\\
-                    Anonymous Location\\
-                    anonymous@example.com}
-  % Camera-ready only: replace the three lines above with
-  % \IEEEauthorblockN{Your Name}
-  % \IEEEauthorblockA{Your Department, College, University\\City, Country\\email}
+  \IEEEauthorblockN{Vivek Vibhuti, Harsh Anand, Anuradha Singh, Ankit Kumar, ,\\
+                    Ruchita Kumari, Omm Agrawal, Saswat Mishra}
+  \IEEEauthorblockA{Siksha 'O' Anusandhan (Deemed to be University)\\
+                    Bhubaneswar, Odisha, India\\
+                    }
 }
 
 \begin{document}
@@ -42,9 +32,8 @@
 % ABSTRACT
 % ============================================================
 \begin{abstract}
-Online platforms now hold far more films than anyone can search which is why recommender systems are used to put the titles a person will probably like near the top. In this paper we compare older collaborative filtering methods with newer deep models, all under a single fixed time-based evaluation setup on MovieLens datasets. We use five methods here namely (Popularity, User-KNN, Item-KNN, SVD and a Hybrid), implicit ALS, and three deep models: SASRec, BERT4Rec and LightGCN. Hyperparameters were chosen on the validation, and the test split was used exactly once. To check if the differences are genuine, we use three random seeds and apply paired bootstrap tests. SASRec comes out as the most accurate model and also covers a large share of the catalogue. LightGCN is accurate but it keeps recommending the same popular titles. We also add a post-hoc re-ranker based on inverse propensity, with a "do-no-harm" rule for choosing its strength. It raises catalogue coverage by a significant margin hence less drop in accuracy. The code, patches and results are all publicly archived so that others can reproduce them.
+Online platforms have much more movies to offer compared to what can be browsed through manually, and thus the recommender systems are used to put the movies which a user may like at the front positions. In the current paper, we are comparing old collaborative filtering algorithms and new deep learning approaches under a unified time-based evaluation framework. MovieLens-100K is our main evaluation dataset while MovieLens-1M dataset is also mentioned as an extra dataset for pre-processing and future extensions. The nine recommender systems which we compared include Popularity, User-KNN, Item-KNN, SVD, Hybrid, implicit ALS, SASRec, BERT4Rec, and LightGCN. Hyperparameters were selected using the validation dataset, and  each selected  configuration  was  evaluated  under a  frozen temporal test  protocol via three random seeds and bootstrapping resampling. SASRec shows best performance in terms of HR@10 and NDCG@10 measures and has the highest catalogue coverage among all the models. LightGCN shows high accuracy while focusing on popular movies. Finally, we propose the post-hoc inverse propensity re-ranking approach with a validation-based no-harm guarantee which improves the catalogue coverage of SASRec and LightGCN without significant decrease in accuracy. All code and experiments results are open-sourced at \url{https://github.com/vivek-vibhuti/movielens-recsys-study}.
 \end{abstract}
-
 \begin{IEEEkeywords}
 recommender systems, collaborative filtering, deep learning, temporal
 evaluation, popularity bias, debiasing, reproducibility
@@ -57,14 +46,15 @@ evaluation, popularity bias, debiasing, reproducibility
 
 Online movie catalogs are too large to inspect manually; for instance, MovieLens-1M contains one million ratings across 3,700 movies. This information overload necessitates recommender systems that learn user preferences and rank unseen items. Machine learning offers a wide range of models, from neighborhood techniques and matrix factorization~\cite{hu2008,cremonesi2010} to sequential attention mechanisms~\cite{kang2018,sun2019} and graph convolutional networks~\cite{he2020}. These approaches differ primarily in how they utilize sequential order and graph structure.
 
-Comparing these models is challenging because prior studies often employ different data splits and evaluation cut-offs. Consequently, observed performance gaps may reflect experimental configuration rather than true model quality. Moreover, standard accuracy metrics often ignore popularity bias. While existing debiasing efforts~\cite{steck2018,yang2018,abdollahpouri2020,schnabel2016} address this issue, they rarely compare classical, sequential, and graph models within a unified experimental framework equipped with significance testing. Furthermore, results based on a single random seed yield weak statistical claims.
+Comparing such models is difficult because in previous works, different training-test split ratios and cut-off points for evaluation were used, and therefore, the difference in their performances can be explained by experimental setting rather than by the models themselves. Furthermore, classical measures of accuracy do not take into account the popularity bias problem. While existing debiasing efforts~\cite{steck2018,yang2018,abdollahpouri2020,schnabel2016} address this issue, they rarely compare classical, sequential, and graph models within a unified experimental framework equipped with significance testing. Furthermore, results based on a single random seed yield weak statistical claims.
 
-We propose a reproducible comparison of nine recommender systems on MovieLens-100K, using MovieLens-1M as a control study. Our contributions are:
-(1) A frozen temporal leave-one-out protocol, with validation-only tuning and a single test evaluation;
+We perform a reproducible comparison of nine model based  recommender systems. MovieLens-100K is the primary  dataset for evaluations , and MovieLens-1M is reported as an additional dataset for preprocessing and future extension. Our contributions are:
+(1) A frozen temporal leave-one-out protocol with validation-only tuning and a frozen temporal test protocol with validation-only tuning and no test-set tuning;
 (2) A comprehensive set of algorithms, including ALS, SASRec, BERT4Rec, and LightGCN;
 (3) Evaluation beyond accuracy, incorporating coverage, popularity, and tail metrics, alongside a rating-prediction track reporting MAE and RMSE;
-(4) Robust statistical analysis using three seeds and paired bootstrap tests;
+(4) Robust statistical analysis using three seeds and paired bootstrap testings;
 (5) A post-hoc debiasing re-ranker (CDR) featuring a validation ``do-no-harm'' rule, Pareto frontier analysis, and two ablation variants.
+Under the frozen temporal evaluation protocol,SASRec achieve the highest ranking in performance  and also strong catalogue coverage.
 
 Section~II reviews the literature, Section~III describes the methodology, Section~IV details the experimental setup, Section~V presents the results, Section~VI discusses the findings, and Section~VII concludes.
 
@@ -115,7 +105,7 @@ Yang 2018 & IPS & implicit data & propensity debiases eval & evaluation only \\
 \subsection{Frozen Protocol}
 The interactions are sorted by timestamp. For each user, the last item, or most recent item, is used as the test item, the second-to-last item is used as the validation item, and all earlier items are used for training. Ties are broken by item ID.
 
-We use full-sort evaluation with seen items masked and $k = 10$. Model selection and the debiasing strength are optimised on validation data, and test performance is reported from a single evaluation.
+We use full-sort evaluation with seen items masked and $k = 10$. After model selection, the selected configurations were evaluated on the frozen test set once for each predefined random seed, with no test-set tuning.
 
 \begin{figure}[!t]
 \centering
@@ -207,7 +197,7 @@ Popularity& 0.0584 & 0.0282 & 0.0058 & 0.0192 \\
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figures/acc.png}
-\caption{Accuracy comparison on ML-100K.}
+\caption{Ranking performance comparison on ML-100K under the frozen temporal protocol.}
 \label{fig:acc}
 \end{figure}
 
@@ -276,7 +266,7 @@ BERT4Rec / addpen  & 0.02 & +0.0072 & $<0.001$ & $+0.0005$ \\
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth]{figures/pareto.png}
-\caption{Accuracy versus popularity-bias frontier.}
+\caption{Trade-off between NDCG@10 and average item popularity for different debiasing settings.}
 \label{fig:pareto}
 \end{figure}
 
@@ -311,9 +301,10 @@ capture more than item means. Table~\ref{tab:ild} reports intra-list diversity
 (ILD). ILD is similar across models, and every model's most frequent top genre
 is Drama, so genre diversity alone does not separate the methods.
 
+
 \begin{table}[!t]
 \centering
-\caption{MAE/RMSE for the five required algorithms (all ratings 1--5).}
+\caption{RATING-PREDICTION PERFORMANCE ON ML-100K USING ALL 1--5 RATINGS.}
 \label{tab:mae}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lrr}
@@ -350,119 +341,24 @@ LightGCN   & 0.7098 & Drama \\
 % 6. DISCUSSION
 % ============================================================
 \section{Discussion}
-Sequential attention models outperform the classical baselines because they
-models were evaluated using the user's order, which is essential when
-most recent items are the test target. SASRec leads on HR@10 and NDCG@10, and
-its coverage is the highest in the study. BERT4Rec's bidirectional encoding
-gives it the best MRR@10, but its coverage and popularity profile are weaker
-more than SASRec, so none of the deep models dominates over all metrics.
 
-LightGCN is accurate but biased. Graph propagation over the interaction graph
-gives heavily connected, popular items more weight, so the model's top-10 lists
-concentrate on a small set of films. This is why its coverage (0.0767) and
-were the models, and within the deep models, SASRec (average popularity 291.65).
+Sequential attention models outperform the classical baselines because they explicitly  model the temporal order  of user interactions, which is essential when most recent items are used as the prediction  target. SASRec leads on HR@10 and NDCG@10, and its coverage is the highest in the study. BERT4Rec’s bidirectional encoding gives it the best MRR@10, but its coverage and popularity profile are weaker more than SASRec, so none of the deep models dominates over all metrics.
 
-Debiasing helps only when the validation set supports it. For SASRec and
-LightGCN, the re-ranker raises coverage at a negligible or non-significant NDCG
-cost. For BERT4Rec, the do-no-harm rule chooses $\lambda=0$, so the method
-an action when validated showed that the policy was likely to lose on the accuracy.
-Limitations include cold-start users and movies, which the frozen protocol
-is not covered and the deep model cost.
-The training times for the deep models, was around 550 seconds versus under 3 seconds for ALS and under 1 second for the classical
-baselines (Table~\ref{tab:bey}). Whether their accuracy gain justifies this cost
-depends on the application.
+LightGCN is accurate but biased. Graph propagation over the interaction graph gives heavily connected, popular items more weight, so the model’s top-10 lists concentrate on a small set of films. This is why its coverage (0.0767) and were the models, and within the deep models, SASRec (average popularity 291.65).
 
+Debiasing via re-ranking helped SASRec and LightGCN boost coverage with negligible accuracy loss. However, for BERT4Rec, the "do-no-harm" rule disabled the re-ranker ($\lambda=0$) to prevent accuracy drops. Limitations include unresolved cold-start issues and high computational costs: training took ~550s for SASRec/BERT4Rec and 97s for LightGCN, compared to under 3s for classical methods.A complete evaluation on MovieLens-1M remains future work. Whether the accuracy gains justify this cost depends on the specific application.
 % ============================================================
 % 7. CONCLUSION
 % ============================================================
 \section{Conclusion}
-under this single frozen time protocol i find that
-SASRec is the model with highest accuracy and has very good cata-
-logue coverage, LightGCN is accurate but extremely populari-
-ty-biased, while a validation selected re-ranker can increase
-coverage without compromising accuracy significantly. Seed vari-
-ance is about as important as tuning so these reported differ-
-ences should be understood as such. Next steps include learnt
-re-rankers, user group fairness, and a complete run of all nine
-models on ML-1M.
+
+Under the frozen temporal evaluation protocol, SASRec achieves the strongest ranking performance in terms of HR@10 and NDCG@10 while also providing the highest catalogue coverage. LightGCN achieves competitive ranking performance but exhibits substantially higher popularity concentration. The validation-selected re-ranking strategy improves catalogue coverage for SASRec and LightGCN without a significant degradation in NDCG@10. The observed seed-level variation indicates that small performance differences should be interpreted with appropriate caution. Next steps include learnt re-rankers, user group fairness, and a complete run of all nine models on ML-1M.
 
 % ============================================================
-% REFERENCES (with clickable DOI / URL links)
+% REFERENCES
 % ============================================================
-\begin{thebibliography}{99}
 
-\bibitem{hu2008}
-Y.~Hu, Y.~Koren, and C.~Volinsky,
-``Collaborative filtering for implicit feedback datasets,''
-in \emph{Proc. IEEE ICDM}, 2008, pp.~263--272,
-doi: \url{https://doi.org/10.1109/ICDM.2008.22}.
-
-\bibitem{cremonesi2010}
-P.~Cremonesi, Y.~Koren, and R.~Turrin,
-``Performance of recommender algorithms on top-N recommendation tasks,''
-in \emph{Proc. ACM RecSys}, 2010, pp.~39--46,
-doi: \url{https://doi.org/10.1145/1864708.1864721}.
-
-\bibitem{kang2018}
-W.-C.~Kang and J.~McAuley,
-``Self-attentive sequential recommendation,''
-in \emph{Proc. IEEE ICDM}, 2018, pp.~197--206,
-doi: \url{https://doi.org/10.1109/ICDM.2018.00035}.
-
-\bibitem{sun2019}
-F.~Sun \emph{et al.},
-``BERT4Rec: Sequential recommendation with bidirectional encoder
-representations from Transformer,''
-in \emph{Proc. ACM CIKM}, 2019, pp.~1441--1450,
-doi: \url{https://doi.org/10.1145/3357384.3357895}.
-
-\bibitem{he2020}
-X.~He \emph{et al.},
-``LightGCN: Simplifying and powering graph convolution network for
-recommendation,''
-in \emph{Proc. ACM SIGIR}, 2020, pp.~639--648,
-doi: \url{https://doi.org/10.1145/3397271.3401063}.
-
-\bibitem{zhao2021}
-W.~X.~Zhao \emph{et al.},
-``RecBole: Towards a unified, comprehensive and efficient framework for
-recommendation algorithms,''
-in \emph{Proc. ACM CIKM}, 2021, pp.~4653--4664,
-doi: \url{https://doi.org/10.1145/3459637.3482016}.
-
-\bibitem{xu2023}
-L.~Xu \emph{et al.},
-``Towards a more user-friendly and easy-to-use benchmark library for
-recommender systems (RecBole 1.2.1),''
-in \emph{Proc. ACM SIGIR}, 2023, pp.~2837--2847,
-doi: \url{https://doi.org/10.1145/3539618.3591889}.
-
-\bibitem{steck2018}
-H.~Steck,
-``Calibrated recommendations,''
-in \emph{Proc. ACM RecSys}, 2018, pp.~154--162,
-doi: \url{https://doi.org/10.1145/3240323.3240372}.
-
-\bibitem{yang2018}
-L.~Yang \emph{et al.},
-``Unbiased offline recommender evaluation for missing-not-at-random implicit
-feedback,''
-in \emph{Proc. ACM RecSys}, 2018, pp.~279--287,
-doi: \url{https://doi.org/10.1145/3240323.3240355}.
-
-\bibitem{abdollahpouri2020}
-H.~Abdollahpouri, M.~Mansoury, R.~Burke, and B.~Mobasher,
-``The connection between popularity bias, calibration, and fairness in
-recommendation,''
-in \emph{Proc. ACM RecSys}, 2020, pp.~726--731,
-doi: \url{https://doi.org/10.1145/3383313.3418487}.
-
-\bibitem{schnabel2016}
-T.~Schnabel \emph{et al.},
-``Recommendations as treatments: Debiasing learning and evaluation,''
-in \emph{Proc. ICML}, 2016, pp.~1670--1679,
-URL: \url{https://proceedings.mlr.press/v48/schnabel16.html}.
-
-\end{thebibliography}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
 
 \end{document}

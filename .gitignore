@@ -6,8 +6,8 @@ __pycache__/
 # Virtual environment (large)
 .venv-gpu/
 
-# Data / model artifacts (large or regenerable)
-data/
+# Model artifacts (large or regenerable); dataset under data/ is tracked
+data/*.zip
 checkpoints/
 scores/
 log_tensorboard/

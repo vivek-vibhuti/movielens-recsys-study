@@ -1,6 +1,0 @@
-ML-100K	Popularity	val_NDCG@10=0.0314	test_HR@10=0.0584	test_NDCG@10=0.0282	test_Precision@10=0.0058	test_MRR@10=0.0192	test_Coverage=0.0442	test_AvgPop@10=311.99	test_Tail%@10=0.0000
-ML-100K	ItemKNN(k=200)	val_NDCG@10=0.0552	test_HR@10=0.0743	test_NDCG@10=0.0359	test_Precision@10=0.0074	test_MRR@10=0.0243	test_Coverage=0.0968	test_AvgPop@10=262.72	test_Tail%@10=0.0000
-ML-100K	UserKNN(k=20)	val_NDCG@10=0.0639	test_HR@10=0.0945	test_NDCG@10=0.0427	test_Precision@10=0.0094	test_MRR@10=0.0272	test_Coverage=0.2122	test_AvgPop@10=211.54	test_Tail%@10=0.0000
-ML-100K	SVD(k=32)	val_NDCG@10=0.0712	test_HR@10=0.0892	test_NDCG@10=0.0404	test_Precision@10=0.0089	test_MRR@10=0.0257	test_Coverage=0.2764	test_AvgPop@10=174.40	test_Tail%@10=0.0000
-ML-100K	Hybrid(a=0.25)	val_NDCG@10=0.0731	test_HR@10=0.0892	test_NDCG@10=0.0410	test_Precision@10=0.0089	test_MRR@10=0.0265	test_Coverage=0.2232	test_AvgPop@10=188.24	test_Tail%@10=0.0000
-ML-100K	ALS(a=10.0,r=0.1)	val_NDCG@10=0.0743	test_HR@10=0.0924	test_NDCG@10=0.0433	test_Precision@10=0.0092	test_MRR@10=0.0289	test_Coverage=0.4050	test_AvgPop@10=148.79	test_Tail%@10=0.0000
